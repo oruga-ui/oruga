@@ -75,6 +75,10 @@ const props = withDefaults(
         iconRight?: string;
         /** Make the right icon clickable */
         iconRightClickable?: boolean;
+        /** Variant of the right icon */
+        iconRightVariant?: string;
+        /** Size of the icons */
+        iconSize?: string;
         /** Make the input full width */
         expanded?: boolean;
         /** Make the input rounded */
@@ -372,8 +376,10 @@ defineExpose({ focus: setFocus });
                 :size="size"
                 :icon-pack="iconPack"
                 :icon="icon"
+                :icon-size="iconSize"
                 :icon-right="iconRight"
                 :icon-right-clickable="iconRightClickable"
+                :icon-right-variant="iconRightVariant"
                 :expanded="expanded"
                 :rounded="rounded"
                 :disabled="disabled"
@@ -402,8 +408,10 @@ defineExpose({ focus: setFocus });
                 :size="size"
                 :icon-pack="iconPack"
                 :icon="icon"
+                :icon-size="iconSize"
                 :icon-right="iconRight"
                 :icon-right-clickable="iconRightClickable"
+                :icon-right-variant="iconRightVariant"
                 :rounded="rounded"
                 :disabled="disabled"
                 :readonly="readonly || initialNativeType == 'text'"
