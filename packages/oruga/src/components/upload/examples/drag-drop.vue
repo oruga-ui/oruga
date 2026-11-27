@@ -22,7 +22,7 @@ function deleteDropFile(index): void {
                 @file-size-rejected="rejected = $event">
                 <div style="text-align: center">
                     <p>
-                        <o-icon icon="upload" size="is-large" />
+                        <o-icon icon="upload" size="large" />
                     </p>
                     <p>Drop files or click to choose (5 MiB per file)</p>
                 </div>
