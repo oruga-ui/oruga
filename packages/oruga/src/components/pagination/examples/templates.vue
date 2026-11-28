@@ -40,7 +40,6 @@ const basicRomanNumeral = ref([
 
 const total = 200;
 const perPage = 10;
-const pageCount = Math.ceil(total / perPage);
 
 const page = ref(10);
 
