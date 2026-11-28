@@ -533,7 +533,7 @@ describe("ODrawer tests", () => {
 
             handle.element.dispatchEvent(pointer("pointermove", 360));
             await nextTick();
-            expect(wrapper.emitted("resize")).toEqual([[360]]);
+            expect(wrapper.emitted("resize")).toStrictEqual([[360]]);
             expect(dialog.style.width).toBe("360px");
 
             handle.element.dispatchEvent(pointer("pointerup", 360));
@@ -1076,7 +1076,7 @@ describe("ODrawer tests", () => {
             expect(wrapper.emitted("close")![0][1]).toBe("confirm");
         });
 
-        test("passes the return value to the cancel event", async () => {
+        test("passes the return value to the cancel event", () => {
             const wrapper = mountDrawerWith({ active: true });
             const dialog = wrapper.find("dialog").element as HTMLDialogElement;
             dialog.returnValue = "pending";
@@ -1452,7 +1452,7 @@ describe("ODrawer tests", () => {
             await nextTick();
 
             const [keyframes] = animate.mock.calls[0];
-            expect(keyframes).toEqual([{ opacity: 0 }, { opacity: 1 }]);
+            expect(keyframes).toStrictEqual([{ opacity: 0 }, { opacity: 1 }]);
         });
 
         test("does not animate when animation is disabled", async () => {
