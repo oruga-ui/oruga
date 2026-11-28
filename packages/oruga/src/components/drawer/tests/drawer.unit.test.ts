@@ -439,17 +439,17 @@ describe("ODrawer tests", () => {
                 });
 
                 await handle.trigger("keydown", { key: increase });
-                expect(wrapper.emitted("resize")).toEqual([[310]]);
+                expect(wrapper.emitted("resize")).toStrictEqual([[310]]);
                 expect(dialog.style.getPropertyValue(style)).toBe("310px");
 
                 await handle.trigger("keydown", {
                     key: increase,
                     shiftKey: true,
                 });
-                expect(wrapper.emitted("resize")![1]).toEqual([360]);
+                expect(wrapper.emitted("resize")![1]).toStrictEqual([360]);
 
                 await handle.trigger("keydown", { key: decrease });
-                expect(wrapper.emitted("resize")![2]).toEqual([350]);
+                expect(wrapper.emitted("resize")![2]).toStrictEqual([350]);
                 expect(handle.attributes("aria-valuenow")).toBe("350");
             },
         );
@@ -461,7 +461,7 @@ describe("ODrawer tests", () => {
             await handle.trigger("keydown", { key: "End" });
 
             // the smallest size and the viewport
-            expect(wrapper.emitted("resize")).toEqual([
+            expect(wrapper.emitted("resize")).toStrictEqual([
                 [100],
                 [window.innerWidth],
             ]);
@@ -473,7 +473,9 @@ describe("ODrawer tests", () => {
             await handle.trigger("keydown", { key: "End" });
             await handle.trigger("keydown", { key: "ArrowRight" });
 
-            expect(wrapper.emitted("resize")).toEqual([[window.innerWidth]]);
+            expect(wrapper.emitted("resize")).toStrictEqual([
+                [window.innerWidth],
+            ]);
         });
 
         test("uses the CSS min and max size of the dialog as limits", async () => {
@@ -494,7 +496,7 @@ describe("ODrawer tests", () => {
             await handle.trigger("keydown", { key: "Home" });
             await handle.trigger("keydown", { key: "End" });
 
-            expect(wrapper.emitted("resize")).toEqual([[250], [320]]);
+            expect(wrapper.emitted("resize")).toStrictEqual([[250], [320]]);
         });
 
         test("never resizes below the smallest size", async () => {
@@ -552,7 +554,7 @@ describe("ODrawer tests", () => {
             // moving away from the right edge makes the drawer bigger
             handle.element.dispatchEvent(pointer("pointermove", 250));
 
-            expect(wrapper.emitted("resize")).toEqual([[350]]);
+            expect(wrapper.emitted("resize")).toStrictEqual([[350]]);
         });
 
         test("resizes the bottom drawer vertically by dragging the handle", async () => {
@@ -564,7 +566,7 @@ describe("ODrawer tests", () => {
             handle.element.dispatchEvent(pointer("pointermove", 0, 450));
             await nextTick();
 
-            expect(wrapper.emitted("resize")).toEqual([[350]]);
+            expect(wrapper.emitted("resize")).toStrictEqual([[350]]);
             expect(dialog.style.height).toBe("350px");
         });
 
@@ -1127,7 +1129,7 @@ describe("ODrawer tests", () => {
                 );
             await nextTick();
 
-            expect(wrapper.emitted("update:active")).toEqual([[false]]);
+            expect(wrapper.emitted("update:active")).toStrictEqual([[false]]);
             expect(wrapper.find("dialog").classes("o-drawer--active")).toBe(
                 false,
             );
@@ -1235,7 +1237,7 @@ describe("ODrawer tests", () => {
             expect((dialog.element as HTMLDialogElement).open).toBe(false);
             expect(wrapper.emitted("close")).toHaveLength(1);
             expect(wrapper.emitted("close")![0][0]).toBeInstanceOf(Event);
-            expect(wrapper.emitted("update:active")).toEqual([[false]]);
+            expect(wrapper.emitted("update:active")).toStrictEqual([[false]]);
         });
 
         test("cancel event does not close the drawer when closeOnEscape is disabled", async () => {
@@ -1333,7 +1335,7 @@ describe("ODrawer tests", () => {
 
             await wrapper.find("dialog").trigger("close");
 
-            expect(wrapper.emitted("update:active")).toEqual([[false]]);
+            expect(wrapper.emitted("update:active")).toStrictEqual([[false]]);
             expect(wrapper.emitted("close")).toHaveLength(1);
         });
 
@@ -1350,7 +1352,7 @@ describe("ODrawer tests", () => {
             await wrapper.find("button").trigger("click");
 
             expect(dialog.open).toBe(false);
-            expect(wrapper.emitted("update:active")).toEqual([[false]]);
+            expect(wrapper.emitted("update:active")).toStrictEqual([[false]]);
             expect(wrapper.emitted("close")).toHaveLength(1);
         });
 
@@ -1488,7 +1490,7 @@ describe("ODrawer tests", () => {
             dialog.close();
             await flushPromises();
 
-            expect(wrapper.emitted("update:active")).toEqual([[false]]);
+            expect(wrapper.emitted("update:active")).toStrictEqual([[false]]);
             expect(animate).toHaveBeenCalledOnce();
         });
 

@@ -5,9 +5,6 @@ import BaseCode from "./base.vue?raw";
 import Triggers from "./triggers.vue";
 import TriggersCode from "./triggers.vue?raw";
 
-import Triggers from "./triggers.vue";
-import TriggersCode from "./triggers.vue?raw";
-
 import Variants from "./variants.vue";
 import VariantsCode from "./variants.vue?raw";
 

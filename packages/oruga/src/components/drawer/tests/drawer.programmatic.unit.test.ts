@@ -23,7 +23,7 @@ describe("useDrawerProgrammatic tests", () => {
 
     enableAutoUnmount(afterEach);
 
-    test("test mounting component correctly", async () => {
+    test("mounting component correctly", async () => {
         const component = createVNode({
             template: `<button @click="$emit('close', 'abc')">Fancy Label</button>`,
         });
@@ -54,7 +54,7 @@ describe("useDrawerProgrammatic tests", () => {
         expect(handler).toHaveBeenCalledOnce();
     });
 
-    test("test mounting with target correctly", () => {
+    test("mounting with target correctly", () => {
         const container = document.createElement("div");
         container.id = "my-cool-container";
         document.body.appendChild(container);
@@ -91,7 +91,7 @@ describe("useDrawerProgrammatic tests", () => {
         expect(bodyElements).toHaveLength(1);
     });
 
-    test("test mounting with custom component correctly", () => {
+    test("mounting with custom component correctly", () => {
         const component = createVNode({
             template: `<button @click="$emit('close', 'abc')">Fancy Label</button>`,
         });
@@ -121,7 +121,7 @@ describe("useDrawerProgrammatic tests", () => {
         expect(drawer).toBeNull();
     });
 
-    test("test close event working correctly", () => {
+    test("close event working correctly", () => {
         const component = createVNode({
             template: `<button @click="$emit('close', 'ok')">Fancy Label</button>`,
         });
@@ -151,7 +151,7 @@ describe("useDrawerProgrammatic tests", () => {
         expect(onClose.mock.calls[0][0]).toBeInstanceOf(Event);
     });
 
-    test("test close event passes the return value of the injected component", () => {
+    test("close event passes the return value of the injected component", () => {
         // keep the return value like a browser does
         vi.spyOn(HTMLDialogElement.prototype, "close").mockImplementation(
             function (this: HTMLDialogElement, returnValue?: string): void {
@@ -169,11 +169,10 @@ describe("useDrawerProgrammatic tests", () => {
         document.body.querySelector<HTMLElement>("button")?.click();
         vi.runAllTimers();
 
-        expect(onClose).toHaveBeenCalledOnce();
-        expect(onClose).toHaveBeenCalledWith(expect.any(Event), "abc");
+        expect(onClose).toHaveBeenCalledExactlyOnceWith(expect.any(Event), "abc");
     });
 
-    test("test header, body and footer props", () => {
+    test("header, body and footer props", () => {
         const onConfirm = vi.fn();
 
         factory.open({
@@ -192,7 +191,7 @@ describe("useDrawerProgrammatic tests", () => {
         expect(onConfirm).toHaveBeenCalledOnce();
     });
 
-    test("test opening as modal with a backdrop", () => {
+    test("opening as modal with a backdrop", () => {
         const showModal = vi.spyOn(HTMLDialogElement.prototype, "showModal");
         const show = vi.spyOn(HTMLDialogElement.prototype, "show");
 
@@ -202,14 +201,14 @@ describe("useDrawerProgrammatic tests", () => {
         expect(show).not.toHaveBeenCalled();
     });
 
-    test("test accessible name", () => {
+    test("accessible name", () => {
         factory.open({ content: "Named", ariaLabel: "My Drawer", animation: false });
 
         const drawer = document.body.querySelector('[data-oruga="drawer"]');
         expect(drawer?.getAttribute("aria-label")).toBe("My Drawer");
     });
 
-    test("test closing all instances", () => {
+    test("closing all instances", () => {
         factory.open({ content: "First", animation: false });
         factory.open({ content: "Second", animation: false });
         expect(factory.count()).toBe(2);
