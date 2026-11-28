@@ -148,27 +148,9 @@ To add global types for components, we provide an global type export `@oruga-ui/
 }
 ```
 
-### Nuxt module
+### Nuxt 3
 
-Oruga doesn't provide a [Nuxt.js](https://nuxtjs.org) module at the moment.
-
-But you can use Nuxt.js plugins system adding a file (e.g. `oruga.js`) in your `plugins` folder containing:
-
-```js
-import Oruga from "@oruga-ui/oruga-next";
-
-export default defineNuxtPlugin((nuxtApp) => {
-    nuxtApp.vueApp.use(Oruga);
-});
-```
-
-To make this plugin available in your app, add this file to the `plugins` array in your `nuxt.config.js`:
-
-```js
-plugins: [{ src: "~plugins/oruga.js" }];
-```
-
-To understand how the plugins work with Nuxt.js, take a look at the [NuxtJS plugin documentation](https://v3.nuxtjs.org/guide/directory-structure/plugins/).
+Oruga doesn't provide an official Nuxt module, but it can be installed through Nuxt's plugin system. Follow the [Nuxt setup guide](/documentation/nuxt) for a step-by-step example.
 
 ## Accessibility
 

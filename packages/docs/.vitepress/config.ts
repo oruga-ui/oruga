@@ -27,6 +27,10 @@ const getStartedItems: DefaultTheme.SidebarItem[] = [
         link: "/documentation/#introduction",
     },
     {
+        text: "Nuxt",
+        link: "/documentation/nuxt",
+    },
+    {
         text: "Configuration",
         link: "/documentation/configuration",
     },
