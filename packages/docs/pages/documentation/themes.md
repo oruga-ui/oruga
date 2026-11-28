@@ -1,13 +1,13 @@
 # Themes
 
-Because Oruga doesn't come with any CSS by default, we would like to provide you with a variety of ready-to-use **themes**.
-A theme provide the **CSS styling for the components**. They can build on existing CSS frameworks/libraries or be completely lightweight and dependency free.
+Because Oruga doesn't come with any CSS by default, we provide a variety of ready-to-use **themes**.
+A theme provides **CSS styling for the components**. Themes can build on existing CSS frameworks/libraries or be lightweight and dependency-free.
 A theme comes as a **separate package**, which you can install and change completely at will.
 Themes that build on top of an existing CSS framework usually come with a theme-specific global Oruga Config object.
 
 These themes are currently available:
 
-- [Oruga Theme](https://github.com/oruga-ui/theme-oruga) (default Oruga style - without any dependecy)
+- [Oruga Theme](https://github.com/oruga-ui/theme-oruga) (default Oruga style - without any dependencies)
 - [Bulma Theme](https://github.com/oruga-ui/theme-bulma) (based on [Bulma](https://bulma.io/) CSS framework)
 - [Bootstrap Theme](https://github.com/oruga-ui/theme-bootstrap) (based on [Bootstrap](https://getbootstrap.com/) styling)
 - [Tailwind Theme](https://github.com/oruga-ui/theme-tailwind) (based on [Tailwind](https://tailwindcss.com/) styling)
