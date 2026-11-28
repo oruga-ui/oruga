@@ -28,6 +28,7 @@ defineEmits<{
                 style="position: absolute; top: 0.7rem; right: 0.7rem"
                 clickable
                 icon="times"
+                aria-label="Close notification"
                 @click="$emit('close', $event)" />
         </header>
 
