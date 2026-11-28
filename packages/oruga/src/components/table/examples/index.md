@@ -11,6 +11,9 @@ import TemplatesCode from "./templates.vue?raw";
 import Sortable from "./sortable.vue";
 import SortableCode from "./sortable.vue?raw";
 
+import SortMultiple from "./sort-multiple.vue";
+import SortMultipleCode from "./sort-multiple.vue?raw";
+
 import Selection from "./selection.vue";
 import SelectionCode from "./selection.vue?raw";
 
@@ -56,6 +59,14 @@ To make a column sortable, add the `sortable` property to the column definition 
 
 <ExampleViewer :component="Sortable" :code="SortableCode" />
 
+### Sort Multiple
+
+Adding the `sort-multiple` prop allows users to sort the data by multiple columns. Each sorted column is added to the sorting, which is ordered by the sequence in which the columns were sorted, and the sort priority is shown next to the sort icon. Sorting a column a second time toggles its sort direction, and a third time removes it from the sorting.
+Set the `sort-multiple-key` prop to a modifier key like `shiftKey` to only add or remove a column when the key is pressed, while any other sort replaces the sorting with the column.
+To define an initial sorting by multiple columns, pass a list of columns and orders to the `default-sort` prop. Each change of the sorted columns emits a `sort-change` event with all sorted columns and their directions, which can be used to sort the data in your backend together with the `backend-sorting` prop. On mobile, the sort select always replaces the sorting.
+
+<ExampleViewer :component="SortMultiple" :code="SortMultipleCode" />
+
 ### Selection
 
 When the `selectable` prop is set, the `selected` prop represents the currently selected element. The prop is two-way bindable. Consider defining whether a row is selectable with a function given by the `is-row-selectable` prop.
@@ -78,19 +89,19 @@ Additionally, a `header` or `subheader` template slot can be used to customise t
 
 ### Detailed
 
-Each row can have a collapse section by adding the `detailed` prop. The rows with an open detail section are combined in the `detailed-rows` prop, which is two-way bindable. By default, the detail is displayed as another tr, but adding `custom-detail-row` removes the tr wrapper from the provided `detail` template slot. Consider defining whether a row can have a detail section with a function given by the `is-detailed-visibile` prop.
+Each row can have a collapse section by adding the `detailed` prop. The rows with an open detail section are combined in the `detailed-rows` prop, which is two-way bindable. By default, the detail is displayed as another tr, but adding `custom-detail-row` removes the tr wrapper from the provided `detail` template slot. Consider defining whether a row can have a detail section with a function given by the `is-detailed-visible` prop.
 
 <ExampleViewer :component="Detailed" :code="DetailedCode" />
 
 ### Pagination
 
-The table component uses the [pagination](/components/Pagination.html) component when the `paginated` prop is set. The `per-page` prop can be used to specify the number of rows per page. Any property prefixed with "pagination" is passed to the pagination component.
+The table component uses the [Pagination](/components/Pagination) component when the `paginated` prop is set. The `per-page` prop can be used to specify the number of rows per page. The `pagination-position` prop defines whether the pagination is rendered at the top, the bottom or both. The `pagination-size`, `pagination-rounded`, `pagination-simple`, `pagination-range-before`, `pagination-range-after` and `pagination-order` props, as well as the `aria-next-label`, `aria-previous-label`, `aria-page-label` and `aria-current-label` props, configure the pagination component.
 
 <ExampleViewer :component="Pagination" :code="PaginationCode" />
 
 ### Filterable
 
-Columns can have a search filter input by adding `filterable` to the TableColumn component item. The search filter can be debounced to avoid multiple filtering when typing wich adding the `filter-debounce` prop to the Table component.
+Columns can have a search filter input by adding `filterable` to the TableColumn component item. The search filter can be debounced to avoid multiple filtering when typing which adding the `filter-debounce` prop to the Table component.
 
 <ExampleViewer :component="Filterable" :code="FilterableCode" />
 
@@ -106,7 +117,7 @@ Adding the `sticky-header` prop to the Table component makes the header stick to
 
 <ExampleViewer :component="Sticky" :code="StickyCode" />
 
-### Draggable rows/columns
+### Draggable Rows/Columns
 
 Use `draggable`/`draggable-column` prop to allow rows and columns to be draggable. Manage dragging using `dragstart`/`columndragstart`, `dragover`/`columndragover` and `drop`/`columndrop` events.
 

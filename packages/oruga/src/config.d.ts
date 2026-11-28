@@ -1184,7 +1184,7 @@ In addition, any CSS selector string or an actual DOM node can be used.
         drawer?: ComponentConfigBase &
             Partial<{
                 /**
-                 * Show a backdrop backdrop background; make it a modal dialog.
+                 * Show a backdrop overlay background; make it a modal dialog.
 The rest of the page becomes inert while the drawer is open.
 The backdrop can be styled with the `::backdrop` pseudo-element.
                  */
@@ -1204,7 +1204,6 @@ Has no effect when the drawer is in `fullscreen`.
                  * Open/close animation using the native Web Animations API.
 By default the drawer slides in from the edge defined by `position`.
 Set to `false` to disable the built-in animation.
-A `backdrop` fades in and out together with the animation.
 
 Alternatively, a fully custom transition can be implemented using a `@starting-style` CSS at-rule, with no JS needed.
                  */
@@ -1219,8 +1218,7 @@ Requires a browser with `closedby` support of the dialog element.
                  */
                 closeOnBackdrop: boolean;
                 /**
-                 * Close when pressing escape key.
-Browsers with `closedby` support also close on escape when `closeOnBackdrop` is enabled.
+                 * Close when pressing escape key
                  */
                 closeOnEscape: boolean;
                 /**
@@ -1231,6 +1229,8 @@ Browsers with `closedby` support also close on escape when `closeOnBackdrop` is 
                  * Set `true` to remove the body scrollbar.
 When `false`, a non-scrollable scrollbar will be kept to avoid moving the background,
 but will set the body to a fixed position, which may break some layouts.
+The scroll is only blocked while the drawer is open with a `backdrop`;
+a drawer without a backdrop leaves the page scroll untouched.
                  */
                 blockScroll: boolean;
                 /**
@@ -1336,11 +1336,11 @@ In addition, any CSS selector string or an actual DOM node can be used.
                  */
                 cancelButtonClass: ClassDefinition;
                 /**
-                 * Class of the body when is visible and scroll is clipped
+                 * Class of the body while a drawer with a backdrop is open and `blockScroll` is `true` (the scrollbar is clipped)
                  */
                 scrollClipClass: ClassDefinition;
                 /**
-                 * Class of the body when is visible and scroll is keeped
+                 * Class of the body while a drawer with a backdrop is open and `blockScroll` is `false` (the scrollbar is kept)
                  */
                 scrollKeepClass: ClassDefinition;
             }>;
@@ -3122,13 +3122,21 @@ whether the value of the form's controls can be automatically completed by the b
                  */
                 backendSorting: boolean;
                 /**
-                 * Sets the default sort column and order — e.g. 'first_name' or ['first_name', 'desc']
+                 * Sets the default sort column and order — e.g. 'first_name' or ['first_name', 'desc'], or a list of them (if sortMultiple) — e.g. [['last_name', 'asc'], ['first_name', 'desc']]
                  */
-                defaultSort: string | [string, "desc" | "asc"];
+                defaultSort: string | [string, "desc" | "asc"] | [string, "desc" | "asc"][];
                 /**
                  * Sets the default sort column direction on the first click
                  */
                 defaultSortDirection: "asc" | "desc";
+                /**
+                 * Allow sorting by multiple columns, ordered by the sequence in which they were sorted
+                 */
+                sortMultiple: boolean;
+                /**
+                 * Modifier key which has to be pressed to add a column to the sorting instead of replacing it, every sort adds the column when not set (if sortMultiple)
+                 */
+                sortMultipleKey: "altKey" | "ctrlKey" | "metaKey" | "shiftKey";
                 /**
                  * Sets the header sorting icon
                  */
@@ -3364,6 +3372,10 @@ A string can use the `{value}` placeholder for the column label, a function rece
                  * Class of the table header sort icon element with direction
                  */
                 thSortIconDirectionClass: ClassDefinition;
+                /**
+                 * Class of the table header sort priority element (if sortMultiple)
+                 */
+                thSortPriorityClass: ClassDefinition;
                 /**
                  * Class of the table `tr` element
                  */
