@@ -13,47 +13,33 @@ import { useOruga } from "@oruga-ui/oruga-next";
 The `config` interface can be used to customise the Oruga [global configuration](/documentation/configuration) by overriding the `Config` object programmatically:
 
 ```typescript
-import { useOruga, type OrugaOptions } from '@oruga-ui/oruga-next';
+import { useOruga, type OrugaConfig } from "@oruga-ui/oruga-next";
 
 const oruga = useOruga();
 
-// get the current config
-const config = oruga.config.getOptions();
-
-// modify the config object
-const myThemeConfig: OrugaOptions = {
-    ...config,
+const myThemeConfig: OrugaConfig = {
     autocomplete: {
         rootClass: 'autocomplete-root',
         itemClass: 'autocomplete-item',
-        ...
     }
-}
+};
 
-// update the config
-oruga.config.setOptions(myThemeConfig);
+oruga.config.setConfig(myThemeConfig);
 ```
 
-However, you can also customise each component by using the dedicated `useProgrammaticConfig` composable, which provides the same functionality as the interface provided by the main `useOruga()` composable:
+You can also use `useConfigProgrammatic()` to access the config interface directly:
 
 ```typescript
-import { useProgrammaticConfig, type OrugaOptions } from '@oruga-ui/oruga-next';
+import { useConfigProgrammatic, type OrugaConfig } from "@oruga-ui/oruga-next";
 
-// get the current config
-const config = useProgrammaticConfig().getOptions();
-
-// modify the config object
-const myThemeConfig: OrugaOptions = {
-    ...config,
+const myThemeConfig: OrugaConfig = {
     autocomplete: {
         rootClass: 'autocomplete-root',
         itemClass: 'autocomplete-item',
-        ...
     }
-}
+};
 
-// update the config
-useProgrammaticConfig().setOptions(myThemeConfig);
+useConfigProgrammatic().setConfig(myThemeConfig);
 ```
 
 ### Config Plugin {#configplugin}
@@ -65,7 +51,12 @@ Therefore, you can make the config interface available by adding the special `Or
 import { createApp } from 'vue';
 import { Autocomplete, Sidebar, OrugaConfig, useOruga } from '@oruga-ui/oruga-next';
 
-const myConfig = { ... };
+const myConfig = {
+    autocomplete: {
+        rootClass: 'autocomplete-root',
+        itemClass: 'autocomplete-item',
+    },
+};
 
 createApp(...)
     // register individual components by using their dedicated vue plugin
@@ -77,15 +68,11 @@ createApp(...)
 const oruga = useOruga();
 
 // now this is available
-const config = oruga.config.getOptions();
-
-config.setOption("autocomplete", {
+oruga.config.setOption("autocomplete", {
     rootClass: 'autocomplete-root',
     itemClass: 'autocomplete-item',
-    ...
 });
 
-config.setOption("sidebar", { ... });
 ```
 
 ## Programmatic Components {#components}
