@@ -24,6 +24,8 @@ export default defineNuxtPlugin((nuxtApp) => {
 
 This plugin is loaded automatically. Use a regular `oruga.ts` plugin so Oruga is installed for both server-side rendering and the client.
 
+See the [configuration](/documentation/configuration) and [component documentation](/components/Button) for configuration options.
+
 ## Use components
 
 Components are not registered globally by default. Import the components you need in your Vue single-file components:
@@ -119,11 +121,3 @@ export default defineNuxtConfig({
     ],
 });
 ```
-
-## Run the app
-
-```bash
-npm run dev
-```
-
-See the [configuration](/documentation/configuration) and [component documentation](/components/Button.html) for more options.
