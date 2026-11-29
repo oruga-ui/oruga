@@ -19,9 +19,9 @@ const oruga = useOruga();
 
 const myThemeConfig: OrugaConfig = {
     autocomplete: {
-        rootClass: 'autocomplete-root',
-        itemClass: 'autocomplete-item',
-    }
+        rootClass: "autocomplete-root",
+        itemClass: "autocomplete-item",
+    },
 };
 
 oruga.config.setConfig(myThemeConfig);
@@ -34,9 +34,9 @@ import { useConfigProgrammatic, type OrugaConfig } from "@oruga-ui/oruga-next";
 
 const myThemeConfig: OrugaConfig = {
     autocomplete: {
-        rootClass: 'autocomplete-root',
-        itemClass: 'autocomplete-item',
-    }
+        rootClass: "autocomplete-root",
+        itemClass: "autocomplete-item",
+    },
 };
 
 useConfigProgrammatic().setConfig(myThemeConfig);
