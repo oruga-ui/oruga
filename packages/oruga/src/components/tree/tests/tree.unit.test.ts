@@ -190,6 +190,110 @@ describe("OTree tests", () => {
         });
     });
 
+    describe("draggable", () => {
+        function setDropBounds(
+            element: Element,
+            top: number,
+            height: number,
+        ): void {
+            Object.defineProperty(element, "getBoundingClientRect", {
+                value: () =>
+                    ({
+                        top,
+                        bottom: top + height,
+                        left: 0,
+                        right: 100,
+                        width: 100,
+                        height,
+                        x: 0,
+                        y: top,
+                        toJSON: () => ({}),
+                    }) as DOMRect,
+            });
+        }
+
+        async function dropOn(
+            wrapper: ReturnType<typeof mount>,
+            sourceIndex: number,
+            targetIndex: number,
+            clientY: number,
+        ): Promise<void> {
+            const items = wrapper.findAll('[data-oruga="tree-item"]');
+            setDropBounds(items[targetIndex].element, 0, 100);
+            await items[sourceIndex].trigger("dragstart");
+            await items[targetIndex].trigger("dragover", { clientY });
+            await items[targetIndex].trigger("drop");
+        }
+
+        test("reorders options and emits the move location", async () => {
+            const options: TreeOptions<string> = [
+                { label: "First", value: "first" },
+                { label: "Second", value: "second" },
+            ];
+            const wrapper = mount(OTree, {
+                props: { options, draggable: true },
+            });
+
+            await dropOn(wrapper, 0, 1, 0);
+
+            expect(wrapper.emitted("update:options")?.[0][0]).toEqual([
+                { label: "Second", value: "second" },
+                { label: "First", value: "first" },
+            ]);
+            expect(wrapper.emitted("move")?.[0][0]).toEqual({
+                item: "first",
+                from: { parentValue: undefined, index: 0 },
+                to: { parentValue: undefined, index: 0 },
+            });
+            expect(wrapper.find('[data-oruga="tree-item"]').attributes("draggable")).toBe(
+                "true",
+            );
+        });
+
+        test("moves an item into another item's subtree", async () => {
+            const options: TreeOptions<string> = [
+                { label: "Moving", value: "moving" },
+                { label: "Folder", value: "folder" },
+            ];
+            const wrapper = mount(OTree, {
+                props: { options, draggable: true },
+            });
+
+            await dropOn(wrapper, 0, 1, 50);
+
+            expect(wrapper.emitted("update:options")?.[0][0]).toEqual([
+                {
+                    label: "Folder",
+                    value: "folder",
+                    options: [{ label: "Moving", value: "moving" }],
+                },
+            ]);
+            expect(wrapper.emitted("move")?.[0][0]).toEqual({
+                item: "moving",
+                from: { parentValue: undefined, index: 0 },
+                to: { parentValue: "folder", index: 0 },
+            });
+        });
+
+        test("rejects moving an item into its own descendant", async () => {
+            const options: TreeOptions<string> = [
+                {
+                    label: "Folder",
+                    value: "folder",
+                    options: [{ label: "Child", value: "child" }],
+                },
+            ];
+            const wrapper = mount(OTree, {
+                props: { options, draggable: true },
+            });
+
+            await dropOn(wrapper, 0, 1, 50);
+
+            expect(wrapper.emitted("update:options")).toBeUndefined();
+            expect(wrapper.emitted("move")).toBeUndefined();
+        });
+    });
+
     describe("verify collapsable", () => {
         test("react accordingly when tree is not collapsable", async () => {
             const wrapper = mount(OTree, {
