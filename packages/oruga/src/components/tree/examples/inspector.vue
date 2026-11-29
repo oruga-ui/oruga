@@ -23,6 +23,14 @@ const inspectData: InspectData<
             data.disabled = true;
         },
     },
+    draggableClass: {
+        class: "draggableClass",
+        description: "Class of the root element when draggable.",
+        properties: ["draggable"],
+        action: (data): void => {
+            data.draggable = true;
+        },
+    },
     selectableClass: {
         class: "selectableClass",
         description: "Class of the root element when selectable.",
@@ -98,6 +106,26 @@ const inspectData: InspectData<
         action: (data): void => {
             data.disabled = true;
         },
+    },
+    itemDraggingClass: {
+        class: "itemDraggingClass",
+        subitem: "treeitem",
+        description: "Class of the tree item element while it is being dragged.",
+    },
+    itemDropBeforeClass: {
+        class: "itemDropBeforeClass",
+        subitem: "treeitem",
+        description: "Class of a tree item when the drop position is before it.",
+    },
+    itemDropInsideClass: {
+        class: "itemDropInsideClass",
+        subitem: "treeitem",
+        description: "Class of a tree item when the drop position is inside it.",
+    },
+    itemDropAfterClass: {
+        class: "itemDropAfterClass",
+        subitem: "treeitem",
+        description: "Class of a tree item when the drop position is after it.",
     },
     itemToggleIconClass: {
         class: "itemToggleIconClass",

@@ -36,8 +36,13 @@ import {
 
 import { injectField } from "@/components/field/fieldInjection";
 
-import type { TreeProps } from "./props";
-import type { TreeComponent, TreeItem, TreeItemComponent } from "./types";
+import type { TreeProps, TreeOptions, TreeItemProps } from "./props";
+import type {
+    TreeComponent,
+    TreeItem,
+    TreeItemComponent,
+    TreeMoveEvent,
+} from "./types";
 
 type ModelValue = TreeProps<T, IsMultiple>["modelValue"];
 
@@ -60,6 +65,7 @@ const props = withDefaults(defineProps<TreeProps<T, IsMultiple>>(), {
     options: undefined,
     scrollHeight: () => getDefault("tree.scrollHeight"),
     disabled: false,
+    draggable: false,
     collapsable: true,
     selectable: false,
     checkable: false,
@@ -108,6 +114,16 @@ const emits = defineEmits<{
     /** scrolling inside the tree reached the end */
     "scroll-end": [];
     /**
+     * Updated options after an item is moved.
+     * @param value {unknown} - updated tree options
+     */
+    "update:options": [value: TreeOptions<T>];
+    /**
+     * Emitted after an item has been moved.
+     * @param value {TreeMoveEvent<unknown>} - item and its old and new locations
+     */
+    move: [value: TreeMoveEvent<T>];
+    /**
      * on filter change event
      * @param value {string} filter value
      * @param event {Event} native event
@@ -138,6 +154,10 @@ defineSlots<{
 }>();
 
 const listRef = useTemplateRef("listElement");
+const draggedItem = ref<TreeItem<T>>();
+const dropTarget = ref<TreeItem<T>>();
+const dropPosition = ref<"before" | "inside" | "after">();
+const moveAnnouncement = ref("");
 
 // inject parent field component if used inside one
 const { parentField } = injectField();
@@ -159,12 +179,16 @@ const normalizedOptions = computed(() =>
 const provideData = computed<TreeComponent<T>>(() => ({
     id: props.id,
     disabled: props.disabled,
+    draggable: props.draggable,
     multiple: isTrueish(props.multiple),
     collapsable: props.collapsable,
     checkable: props.checkable,
     selectable: props.selectable,
     selected: vmodel.value,
     focsuedItem: focusedItem.value,
+    draggedItem: draggedItem.value,
+    dropTarget: dropTarget.value,
+    dropPosition: dropPosition.value,
     toggleIcon: props.toggleIcon,
     iconPack: props.iconPack,
     iconSize: props.iconSize,
@@ -186,6 +210,360 @@ const { childItems } = useProviderParent<
  */
 function findChild(identifier: string): TreeItem<T> | undefined {
     return childItems.value.find((child) => child.identifier === identifier);
+}
+
+function findTreeItemByElement(
+    element: HTMLElement | undefined,
+    items: TreeItem<T>[] = childItems.value,
+): TreeItem<T> | undefined {
+    if (!element) return undefined;
+    for (const child of items) {
+        if (unrefElement(child.el) === element) return child;
+        const nested = findTreeItemByElement(
+            element,
+            toValue(child.data).children,
+        );
+        if (nested) return nested;
+    }
+}
+
+function getTreeItemData(item: TreeItem<T>): TreeItemComponent<T> {
+    return toValue(item.data);
+}
+
+function getTreeItemElement(
+    target: EventTarget | null,
+): HTMLElement | undefined {
+    if (!(target instanceof Element)) return undefined;
+    return (
+        (target.closest('[data-oruga="tree-item"]') as HTMLElement | null) ??
+        undefined
+    );
+}
+
+function getTreeItemFromElement(
+    element: HTMLElement | undefined,
+): TreeItem<T> | undefined {
+    return findTreeItemByElement(element);
+}
+
+function getTreePath(element: HTMLElement): number[] | undefined {
+    const path: number[] = [];
+    let currentItem: HTMLElement | null = element;
+
+    while (currentItem) {
+        const list = currentItem.parentElement?.closest<HTMLElement>(
+            'ul[role="tree"], ul[role="group"]',
+        );
+        if (!list) return undefined;
+
+        const siblingItems = Array.from(
+            list.querySelectorAll<HTMLElement>('[data-oruga="tree-item"]'),
+        ).filter(
+            (sibling) =>
+                sibling.closest('ul[role="tree"], ul[role="group"]') === list,
+        );
+        const index = siblingItems.indexOf(currentItem);
+        if (index < 0) return undefined;
+        path.unshift(index);
+
+        if (list.getAttribute("role") === "tree") return path;
+        currentItem =
+            list.parentElement?.closest<HTMLElement>(
+                '[data-oruga="tree-item"]',
+            ) ?? null;
+    }
+
+    return undefined;
+}
+
+function getParentItem(element: HTMLElement): TreeItem<T> | undefined {
+    return getTreeItemFromElement(
+        (element.parentElement?.closest(
+            '[data-oruga="tree-item"]',
+        ) as HTMLElement | null) ?? undefined,
+    );
+}
+
+function isPathPrefix(prefix: number[], path: number[]): boolean {
+    return (
+        prefix.length <= path.length &&
+        prefix.every((index, position) => path[position] === index)
+    );
+}
+
+function normalizeTreeOptions(
+    options: TreeOptions<T> | undefined,
+): TreeItemProps<T>[] {
+    if (!options) return [];
+    if (!Array.isArray(options))
+        return Object.entries(options).map(([value, label]) => ({
+            label,
+            value: value as T,
+        }));
+
+    return options.map((option) => {
+        if (typeof option !== "object" || option === null)
+            return { label: String(option), value: option as T };
+
+        const item = { ...option } as TreeItemProps<T>;
+        if (item.options !== undefined)
+            item.options = normalizeTreeOptions(item.options);
+        return item;
+    });
+}
+
+function getOptionsAtPath(
+    options: TreeItemProps<T>[],
+    path: number[],
+): TreeItemProps<T>[] | undefined {
+    let currentOptions = options;
+    for (const index of path) {
+        const item = currentOptions[index];
+        if (!item) return undefined;
+        currentOptions = (item.options ?? []) as TreeItemProps<T>[];
+    }
+    return currentOptions;
+}
+
+function getItemAtPath(
+    options: TreeItemProps<T>[],
+    path: number[],
+): TreeItemProps<T> | undefined {
+    if (path.length === 0) return undefined;
+    const siblings = getOptionsAtPath(options, path.slice(0, -1));
+    return siblings?.[path[path.length - 1]];
+}
+
+function adjustPathAfterRemoval(
+    path: number[],
+    removedParentPath: number[],
+    removedIndex: number,
+): number[] {
+    const adjustedPath = [...path];
+    if (
+        path.length > removedParentPath.length &&
+        isPathPrefix(removedParentPath, path) &&
+        path[removedParentPath.length] > removedIndex
+    )
+        adjustedPath[removedParentPath.length]--;
+    return adjustedPath;
+}
+
+function moveItem(
+    source: TreeItem<T>,
+    target: TreeItem<T>,
+    position: "before" | "inside" | "after",
+): boolean {
+    if (
+        props.disabled ||
+        getTreeItemData(source).disabled ||
+        getTreeItemData(target).disabled
+    )
+        return false;
+
+    const sourceElement = unrefElement(source.el);
+    const targetElement = unrefElement(target.el);
+    if (!sourceElement || !targetElement) return false;
+
+    const sourcePath = getTreePath(sourceElement);
+    const targetPath = getTreePath(targetElement);
+    if (!sourcePath || !targetPath) return false;
+    if (
+        sourcePath.length === targetPath.length &&
+        sourcePath.every((index, position) => index === targetPath[position])
+    )
+        return false;
+    if (isPathPrefix(sourcePath, targetPath)) return false;
+
+    const sourceParentPath = sourcePath.slice(0, -1);
+    const sourceIndex = sourcePath[sourcePath.length - 1];
+    const targetIndex = targetPath[targetPath.length - 1];
+    const destinationParentPath =
+        position === "inside" ? targetPath : targetPath.slice(0, -1);
+    let destinationIndex =
+        position === "inside"
+            ? getTreeItemData(target).children.length
+            : targetIndex + (position === "after" ? 1 : 0);
+
+    const updatedOptions = props.options
+        ? normalizeTreeOptions(props.options)
+        : undefined;
+
+    if (updatedOptions) {
+        const sourceSiblings = getOptionsAtPath(
+            updatedOptions,
+            sourceParentPath,
+        );
+        const movingOption = sourceSiblings?.[sourceIndex];
+        if (!sourceSiblings || !movingOption) return false;
+
+        const adjustedDestinationParentPath = adjustPathAfterRemoval(
+            destinationParentPath,
+            sourceParentPath,
+            sourceIndex,
+        );
+
+        if (
+            sourceParentPath.length === destinationParentPath.length &&
+            sourceParentPath.every(
+                (index, position) => index === destinationParentPath[position],
+            ) &&
+            sourceIndex < destinationIndex
+        )
+            destinationIndex--;
+
+        if (
+            sourceParentPath.length === adjustedDestinationParentPath.length &&
+            sourceParentPath.every(
+                (index, position) =>
+                    index === adjustedDestinationParentPath[position],
+            ) &&
+            destinationIndex === sourceIndex
+        )
+            return false;
+
+        sourceSiblings.splice(sourceIndex, 1);
+        let destinationSiblings = getOptionsAtPath(
+            updatedOptions,
+            adjustedDestinationParentPath,
+        );
+        if (!destinationSiblings) return false;
+
+        if (position === "inside") {
+            const destinationItem = getItemAtPath(
+                updatedOptions,
+                adjustedDestinationParentPath,
+            );
+            if (!destinationItem) return false;
+            destinationItem.options ??= [];
+            destinationSiblings = destinationItem.options as TreeItemProps<T>[];
+        }
+
+        destinationSiblings.splice(destinationIndex, 0, movingOption);
+        emits("update:options", updatedOptions);
+    }
+
+    const sourceParent = getParentItem(sourceElement);
+    const destinationParent =
+        position === "inside" ? target : getParentItem(targetElement);
+    const sourceData = getTreeItemData(source);
+    const destinationParentData =
+        destinationParent && getTreeItemData(destinationParent);
+    emits("move", {
+        item: sourceData.value,
+        from: {
+            parentValue: sourceParent && getTreeItemData(sourceParent).value,
+            index: sourceIndex,
+        },
+        to: {
+            parentValue: destinationParentData?.value,
+            index: destinationIndex,
+        },
+    });
+    moveAnnouncement.value = `Moved ${sourceData.label ?? sourceData.value}${
+        destinationParent
+            ? ` into ${destinationParentData?.label ?? destinationParentData?.value}`
+            : " to the root"
+    }.`;
+    return true;
+}
+
+function handleDragStart(event: DragEvent): void {
+    if (!props.draggable || props.disabled) return;
+    const source = getTreeItemFromElement(getTreeItemElement(event.target));
+    if (!source || getTreeItemData(source).disabled) return;
+
+    draggedItem.value = source;
+    event.dataTransfer?.setData("text/plain", source.identifier);
+    if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
+}
+
+function getDropPosition(
+    event: DragEvent,
+    element: HTMLElement,
+): "before" | "inside" | "after" {
+    const bounds = element.getBoundingClientRect();
+    if (bounds.height <= 0) return "inside";
+    const ratio = (event.clientY - bounds.top) / bounds.height;
+    if (ratio < 0.25) return "before";
+    if (ratio > 0.75) return "after";
+    return "inside";
+}
+
+function handleDragOver(event: DragEvent): void {
+    if (!draggedItem.value) return;
+    const targetElement = getTreeItemElement(event.target);
+    const target = getTreeItemFromElement(targetElement);
+    if (
+        !target ||
+        !targetElement ||
+        getTreeItemData(target).disabled ||
+        target === draggedItem.value
+    )
+        return;
+
+    event.preventDefault();
+    dropTarget.value = target;
+    dropPosition.value = getDropPosition(event, targetElement);
+    if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+}
+
+function handleDrop(event: DragEvent): void {
+    if (!draggedItem.value) return;
+    event.preventDefault();
+
+    const target = getTreeItemFromElement(getTreeItemElement(event.target));
+    if (target && dropPosition.value)
+        moveItem(draggedItem.value, target, dropPosition.value);
+    clearDragState();
+}
+
+function clearDragState(): void {
+    draggedItem.value = undefined;
+    dropTarget.value = undefined;
+    dropPosition.value = undefined;
+}
+
+function moveWithKeyboard(event: KeyboardEvent): boolean {
+    const source = focusedItem.value;
+    const sourceElement = source && unrefElement(source.el);
+    const sourcePath = sourceElement && getTreePath(sourceElement);
+    if (!source || !sourceElement || !sourcePath) return false;
+
+    const list = sourceElement.parentElement;
+    if (!list) return false;
+    const siblings = Array.from(list.children).filter(
+        (child) => child.getAttribute("data-oruga") === "tree-item",
+    ) as HTMLElement[];
+    const index = sourcePath[sourcePath.length - 1];
+    let target: TreeItem<T> | undefined;
+    let position: "before" | "inside" | "after";
+
+    switch (event.key) {
+        case "ArrowUp":
+            target = getTreeItemFromElement(siblings[index - 1]);
+            position = "before";
+            break;
+        case "ArrowDown":
+            target = getTreeItemFromElement(siblings[index + 1]);
+            position = "after";
+            break;
+        case "ArrowRight":
+            target = getTreeItemFromElement(siblings[index - 1]);
+            position = "inside";
+            break;
+        case "ArrowLeft":
+            target = getParentItem(sourceElement);
+            position = "after";
+            break;
+        default:
+            return false;
+    }
+
+    if (!target || !moveItem(source, target, position)) return false;
+    setFocus(source);
+    return true;
 }
 
 /** Shows if the items are selectable or not. */
@@ -685,6 +1063,16 @@ watch(typeAheadValue, (value) => {
 // #region --- Keyboard Listener ---
 
 function onListKeyDown(event: KeyboardEvent): void {
+    if (
+        props.draggable &&
+        event.altKey &&
+        ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)
+    ) {
+        event.preventDefault();
+        moveWithKeyboard(event);
+        return;
+    }
+
     const metaKey = event.metaKey || event.ctrlKey;
 
     switch (event.code) {
@@ -797,6 +1185,12 @@ const rootClasses = defineClasses(
     ["rootClass", "o-tree"],
     ["disabledClass", "o-tree--disabled", null, computed(() => props.disabled)],
     [
+        "draggableClass",
+        "o-tree--draggable",
+        null,
+        computed(() => props.draggable),
+    ],
+    [
         "selectableClass",
         "o-tree--selectable",
         null,
@@ -887,7 +1281,11 @@ const emptyClasses = defineClasses(["emptyClass", "o-tree__empty"]);
             :aria-disabled="disabled"
             @focusin="onFocusin"
             @pointerleave="focusItem(undefined)"
-            @keydown="onListKeyDown">
+            @keydown="onListKeyDown"
+            @dragstart="handleDragStart"
+            @dragover="handleDragOver"
+            @drop="handleDrop"
+            @dragend="clearDragState">
             <transition-group :name="animation">
                 <slot>
                     <o-tree-item
@@ -897,6 +1295,15 @@ const emptyClasses = defineClasses(["emptyClass", "o-tree__empty"]);
                 </slot>
             </transition-group>
         </ul>
+
+        <div
+            v-if="draggable"
+            class="o-tree__live-region"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true">
+            {{ moveAnnouncement }}
+        </div>
 
         <transition :name="animation">
             <div

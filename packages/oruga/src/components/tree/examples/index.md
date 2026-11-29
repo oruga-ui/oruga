@@ -31,6 +31,9 @@ import EmptyCode from "./empty.vue?raw";
 
 import Templates from "./templates.vue";
 import TemplatesCode from "./templates.vue?raw";
+
+import Draggable from "./draggable.vue";
+import DraggableCode from "./draggable.vue?raw";
 </script>
 
 ### Base
@@ -108,6 +111,15 @@ When having to many options, consider adding a max height using the `scrollHeigh
 A group can be forced to stay open by setting `collapsable="false"`.
 
 <ExampleViewer :component="Scrollable" :code="ScrollableCode" />
+
+### Draggable
+
+Set `draggable` to allow users to reorder items or move them between levels.
+With the `options` prop, bind `v-model:options` to apply the updated structure.
+The `move` event reports the moved item's previous and new parent and index.
+The <kbd>Alt<kbd> + arrow keys provide a keyboard alternative: up/down reorders siblings, right nests under the previous sibling, and left moves out one level.
+
+<ExampleViewer :component="Draggable" :code="DraggableCode" />
 
 ### Filterable
 
