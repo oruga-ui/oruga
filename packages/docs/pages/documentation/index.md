@@ -18,9 +18,8 @@ In addition, if you don't want to style everything yourself, we've created sever
 
 🕹 To see Oruga in action, go to [examples](#examples).
 
-::: warning _Oruga for Vue 2.x deprecated_  
-Due to [EOL for Vue 2.x](https://v2.vuejs.org/lts/) at the end of the year 2023, from now on Oruga for Vue 2 ([`@oruga-ui/oruga`](https://www.npmjs.com/package/@oruga-ui/oruga)) is deprecated.
-Further enhancements will only be developed for [`@oruga-ui/oruga-next`](https://www.npmjs.com/package/@oruga-ui/oruga-next).
+::: warning _Oruga for Vue 2.x is deprecated_
+Vue 2 reached end of life at the end of 2023. The Vue 2 package ([`@oruga-ui/oruga`](https://www.npmjs.com/package/@oruga-ui/oruga)) is deprecated; further enhancements are developed for [`@oruga-ui/oruga-next`](https://www.npmjs.com/package/@oruga-ui/oruga-next).
 :::
 
 ## Setup
