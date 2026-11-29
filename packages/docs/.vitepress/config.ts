@@ -27,10 +27,6 @@ const getStartedItems: DefaultTheme.SidebarItem[] = [
         link: "/documentation/#introduction",
     },
     {
-        text: "Nuxt",
-        link: "/documentation/nuxt",
-    },
-    {
         text: "Configuration",
         link: "/documentation/configuration",
     },
@@ -41,6 +37,10 @@ const getStartedItems: DefaultTheme.SidebarItem[] = [
     {
         text: "Composable",
         link: "/documentation/composables",
+    },
+    {
+        text: "Nuxt",
+        link: "/documentation/nuxt",
     },
 ];
 
