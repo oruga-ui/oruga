@@ -1,3 +1,24 @@
+## [0.14.7](https://github.com/oruga-ui/oruga/compare/v0.14.6...v0.14.7) (2026-12-04)
+
+### Features
+
+* **dialog:** improve draggable behavior ([#1844](https://github.com/oruga-ui/oruga/issues/1844)) ([22ff4e3](https://github.com/oruga-ui/oruga/commit/22ff4e3f6546267458d36a61bb0bc7a6c1d28b12))
+* **programmatic:** add app configuration hook ([#1856](https://github.com/oruga-ui/oruga/issues/1856)) ([3d0e44b](https://github.com/oruga-ui/oruga/commit/3d0e44be1c70cb0515ecfe901028d71d28203eb8)), closes [#1855](https://github.com/oruga-ui/oruga/issues/1855)
+* **programmatic:** support components with an async setup function ([#1834](https://github.com/oruga-ui/oruga/issues/1834)) ([93264b1](https://github.com/oruga-ui/oruga/commit/93264b1d1468b4ac6757aba7f1623855d55dfebc)), closes [#1319](https://github.com/oruga-ui/oruga/issues/1319)
+
+### Bug Fixes
+
+* **build:** preserve tree shaking for component plugins ([#1851](https://github.com/oruga-ui/oruga/issues/1851)) ([98dbe46](https://github.com/oruga-ui/oruga/commit/98dbe46512cbd39d1002cd8a78d4e2cef329ac51)), closes [#1850](https://github.com/oruga-ui/oruga/issues/1850)
+* **carousel:** keep the active slide when the carousel is resized ([#1837](https://github.com/oruga-ui/oruga/issues/1837)) ([4f440ba](https://github.com/oruga-ui/oruga/commit/4f440ba2d4d067f3b1066054a9f970c60380fffd))
+* **dropdown,listbox,tree:** handle object and falsy values in the selection ([#1839](https://github.com/oruga-ui/oruga/issues/1839)) ([652e1ea](https://github.com/oruga-ui/oruga/commit/652e1ea359a01dcd13dc0dce4f430743b5b119f9))
+* **dropdown:** ignore selection when disabled ([#1842](https://github.com/oruga-ui/oruga/issues/1842)) ([a7c235c](https://github.com/oruga-ui/oruga/commit/a7c235ca24d9ca032d5419845f2001fa1573b823))
+* **picker:** ignore input commits when disabled ([#1843](https://github.com/oruga-ui/oruga/issues/1843)) ([5967cac](https://github.com/oruga-ui/oruga/commit/5967cac91b52f25e14d39a445e6ad433b48e98ed))
+* point package.json entry fields at the ESM-only build ([#1847](https://github.com/oruga-ui/oruga/issues/1847)) ([5441684](https://github.com/oruga-ui/oruga/commit/5441684abbf455bfc5dd72714ecb96b3531901b5)), closes [#1846](https://github.com/oruga-ui/oruga/issues/1846)
+* **programmatic:** don't read base app config accessors when opening ([#1853](https://github.com/oruga-ui/oruga/issues/1853)) ([b0c013e](https://github.com/oruga-ui/oruga/commit/b0c013e7df2843dd3b63de4497ff915448acbdfd)), closes [#1852](https://github.com/oruga-ui/oruga/issues/1852)
+* **timepicker,datetimepicker:** parse typed 12-hour times correctly ([#1841](https://github.com/oruga-ui/oruga/issues/1841)) ([65336ce](https://github.com/oruga-ui/oruga/commit/65336cebe7603f82708cfc8638e83716987e01f0))
+* **timepicker:** disable hours outside of the selectable time range ([#1840](https://github.com/oruga-ui/oruga/issues/1840)) ([44d0a40](https://github.com/oruga-ui/oruga/commit/44d0a4013a196a653d8a22730b88468006f36f0a)), references [#1011](https://github.com/oruga-ui/oruga/issues/1011)
+* **upload:** match `accept` mime types literally and case-insensitively ([#1838](https://github.com/oruga-ui/oruga/issues/1838)) ([603a76b](https://github.com/oruga-ui/oruga/commit/603a76b4b098965c46806112035e4bd899829a13))
+
 ## [0.14.6](https://github.com/oruga-ui/oruga/compare/v0.14.5...v0.14.6) (2026-11-10)
 
 ### Bug Fixes
