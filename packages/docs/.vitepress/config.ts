@@ -38,6 +38,10 @@ const getStartedItems: DefaultTheme.SidebarItem[] = [
         text: "Composable",
         link: "/documentation/composables",
     },
+    {
+        text: "Nuxt",
+        link: "/documentation/nuxt",
+    },
 ];
 
 export default defineConfig({
