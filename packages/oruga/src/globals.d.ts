@@ -28,6 +28,7 @@ declare module "vue" {
         OPagination: (typeof import("@oruga-ui/oruga-next"))["OPagination"];
         OPopover: (typeof import("@oruga-ui/oruga-next"))["OPopover"];
         ORadio: (typeof import("@oruga-ui/oruga-next"))["ORadio"];
+        ORating: (typeof import("@oruga-ui/oruga-next"))["ORating"];
         OSelect: (typeof import("@oruga-ui/oruga-next"))["OSelect"];
         OSidebar: (typeof import("@oruga-ui/oruga-next"))["OSidebar"];
         OSkeleton: (typeof import("@oruga-ui/oruga-next"))["OSkeleton"];
