@@ -5,6 +5,7 @@ import { setTimeout } from "timers/promises";
 
 import OTree from "@/components/tree/Tree.vue";
 import OTreeItem from "@/components/tree/TreeItem.vue";
+import { setConfig } from "@/utils/config";
 
 import type { OptionsProp } from "@/composables";
 import type { TreeItemProps, TreeOptions } from "../props";
@@ -838,6 +839,44 @@ describe("OTree tests", () => {
             expect(wrapper.emitted("update:modelValue")).toStrictEqual([
                 [[{ id: 2 }, { id: 3 }, { id: 1 }]],
             ]);
+        });
+    });
+
+    describe("config defaults", () => {
+        const checkableOptions: TreeOptions<string> = [
+            { label: "Item A", value: "a" },
+            { label: "Item B", value: "b" },
+        ];
+
+        afterEach(() => {
+            setConfig({
+                tree: { checkboxAttrs: undefined },
+                listbox: { checkboxAttrs: undefined },
+            });
+        });
+
+        test("pass the checkbox attributes from the tree config", () => {
+            setConfig({ tree: { checkboxAttrs: { variant: "success" } } });
+            const wrapper = mount(OTree, {
+                props: { options: checkableOptions, checkable: true },
+            });
+
+            const checkboxes = wrapper.findAll('[data-oruga="checkbox"]');
+            expect(checkboxes).toHaveLength(2);
+            for (const checkbox of checkboxes)
+                expect(checkbox.classes("o-checkbox--success")).toBeTruthy();
+        });
+
+        test("do not pass the checkbox attributes from the listbox config", () => {
+            setConfig({ listbox: { checkboxAttrs: { variant: "success" } } });
+            const wrapper = mount(OTree, {
+                props: { options: checkableOptions, checkable: true },
+            });
+
+            const checkboxes = wrapper.findAll('[data-oruga="checkbox"]');
+            expect(checkboxes).toHaveLength(2);
+            for (const checkbox of checkboxes)
+                expect(checkbox.classes("o-checkbox--success")).toBeFalsy();
         });
     });
 
