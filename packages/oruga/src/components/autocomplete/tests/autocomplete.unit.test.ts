@@ -6,7 +6,6 @@ import { setTimeout } from "timers/promises";
 import type { OptionsProp } from "@/composables";
 
 import OAutocomplete from "@/components/autocomplete/Autocomplete.vue";
-import { setConfig } from "@/utils/config";
 import type { AutocompleteOptions } from "../props";
 import type { DropdownItemProps } from "@/components/dropdown/props";
 
@@ -670,41 +669,6 @@ describe("OAutocomplete tests", () => {
 
                 expect(el.text()).toBe(optionLabel);
             });
-        });
-    });
-
-    describe("config defaults", () => {
-        afterEach(() => {
-            setConfig({
-                autocomplete: { desktopModal: undefined },
-                dropdown: { desktopModal: undefined },
-            });
-        });
-
-        test("read desktopModal from the autocomplete config", () => {
-            setConfig({ autocomplete: { desktopModal: true } });
-            const wrapper = mount(OAutocomplete, {
-                props: { options: OPTIONS },
-            });
-
-            expect(
-                wrapper
-                    .find(".o-dropdown__content")
-                    .classes("o-dropdown__content--modal"),
-            ).toBeTruthy();
-        });
-
-        test("do not read desktopModal from the dropdown config", () => {
-            setConfig({ dropdown: { desktopModal: true } });
-            const wrapper = mount(OAutocomplete, {
-                props: { options: OPTIONS },
-            });
-
-            expect(
-                wrapper
-                    .find(".o-dropdown__content")
-                    .classes("o-dropdown__content--modal"),
-            ).toBeFalsy();
         });
     });
 

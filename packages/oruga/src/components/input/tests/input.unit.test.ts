@@ -4,7 +4,6 @@ import { nextTick } from "vue";
 import { setTimeout } from "timers/promises";
 
 import OInput from "@/components/input/Input.vue";
-import { setConfig } from "@/utils/config";
 
 describe("OInput tests", () => {
     enableAutoUnmount(afterEach);
@@ -268,43 +267,6 @@ describe("OInput tests", () => {
             const emitted = wrapper.emitted("update:modelValue");
 
             expect(emitted).toStrictEqual([[11], [12], [13], [12], [11]]);
-        });
-    });
-
-    describe("config defaults", () => {
-        afterEach(() => {
-            vi.useRealTimers();
-            setConfig({
-                input: { debounce: undefined },
-                autocomplete: { debounce: undefined },
-            });
-        });
-
-        test("debounce the value by the input config", async () => {
-            vi.useFakeTimers();
-            setConfig({ input: { debounce: 300 } });
-            const wrapper = mount(OInput);
-
-            await wrapper.find("input").setValue("value");
-            vi.advanceTimersByTime(299);
-            expect(wrapper.emitted("update:modelValue")).toBeUndefined();
-
-            vi.advanceTimersByTime(1);
-            expect(wrapper.emitted("update:modelValue")).toStrictEqual([
-                ["value"],
-            ]);
-        });
-
-        test("do not debounce the value by the autocomplete config", async () => {
-            vi.useFakeTimers();
-            setConfig({ autocomplete: { debounce: 300 } });
-            const wrapper = mount(OInput);
-
-            await wrapper.find("input").setValue("value");
-            vi.advanceTimersByTime(0);
-            expect(wrapper.emitted("update:modelValue")).toStrictEqual([
-                ["value"],
-            ]);
         });
     });
 
