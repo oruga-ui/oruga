@@ -2313,6 +2313,88 @@ whether the value of the form's controls can be automatically completed by the b
                  */
                 labelClass: ClassDefinition;
             }>;
+        rating?: ComponentConfigBase &
+            Partial<{
+                /**
+                 * Number of rating items, which is the highest possible rating
+                 */
+                max: number;
+                /**
+                 * Icon name of the rating items
+                 */
+                icon: string;
+                /**
+                 * Icon pack to use
+                 */
+                iconPack: string;
+                /**
+                 * Color variant of the filled rating items
+                 */
+                variant: string;
+                /**
+                 * Size of the control
+                 */
+                size: string;
+                /**
+                 * Accessibility label of the rating items without a text in `texts`.
+A string can use the `{value}` placeholder for the item value, a function receives the value.
+                 */
+                ariaItemLabel: string | ((value: string) => string);
+                /**
+                 * Accessibility label of a read-only rating.
+A string can use the `{value}` placeholder for the formatted rating value and `{max}` for the number of items,
+a function receives the formatted rating value.
+                 */
+                ariaReadonlyLabel: string | ((value: string) => string);
+                /**
+                 * Class of the root element
+                 */
+                rootClass: ClassDefinition;
+                /**
+                 * Class of the root element with size
+                 */
+                sizeClass: ClassDefinition;
+                /**
+                 * Class of the root element with variant
+                 */
+                variantClass: ClassDefinition;
+                /**
+                 * Class of the root element when disabled
+                 */
+                disabledClass: ClassDefinition;
+                /**
+                 * Class of the root element when read-only
+                 */
+                readonlyClass: ClassDefinition;
+                /**
+                 * Class of the element wrapping the items
+                 */
+                itemsClass: ClassDefinition;
+                /**
+                 * Class of the item elements
+                 */
+                itemClass: ClassDefinition;
+                /**
+                 * Class of the item elements when filled
+                 */
+                itemActiveClass: ClassDefinition;
+                /**
+                 * Class of the native radio input elements
+                 */
+                inputClass: ClassDefinition;
+                /**
+                 * Class of the item icon elements
+                 */
+                iconClass: ClassDefinition;
+                /**
+                 * Class of the icon element which fills an item partially for a fractional value
+                 */
+                iconPartialClass: ClassDefinition;
+                /**
+                 * Class of the text element showing the score or the text
+                 */
+                textClass: ClassDefinition;
+            }>;
         select?: ComponentConfigBase &
             Partial<{
                 /**

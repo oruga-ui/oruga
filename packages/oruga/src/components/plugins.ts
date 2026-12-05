@@ -20,6 +20,7 @@ import Pagination from "./pagination";
 import Popover from "./popover";
 import Programmatic from "./programmatic";
 import Radio from "./radio";
+import Rating from "./rating";
 import Select from "./select";
 import Skeleton from "./skeleton";
 import Sidebar from "./sidebar";
@@ -58,6 +59,7 @@ export {
     Popover,
     Programmatic,
     Radio,
+    Rating,
     Select,
     Skeleton,
     Sidebar,

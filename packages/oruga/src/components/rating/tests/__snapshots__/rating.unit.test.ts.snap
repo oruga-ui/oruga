@@ -1,0 +1,18 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`ORating tests > render correctly 1`] = `
+"<div data-oruga="rating" class="o-rating">
+  <div class="o-rating__items" role="radiogroup"><label class="o-rating__item o-rating__item--active"><input type="radio" data-oruga-input="radio" class="o-rating__input" name="rating" aria-label="1" value="1"><span data-oruga="icon" class="o-icon o-rating__icon" aria-hidden="true"><!-- custom icon component --><!-- native css icon --><i class="mdi mdi-star mdi-24px"></i></span>
+      <!--v-if-->
+    </label><label class="o-rating__item o-rating__item--active"><input type="radio" data-oruga-input="radio" class="o-rating__input" name="rating" checked="" aria-label="2" value="2"><span data-oruga="icon" class="o-icon o-rating__icon" aria-hidden="true"><!-- custom icon component --><!-- native css icon --><i class="mdi mdi-star mdi-24px"></i></span>
+      <!--v-if-->
+    </label><label class="o-rating__item"><input type="radio" data-oruga-input="radio" class="o-rating__input" name="rating" aria-label="3" value="3"><span data-oruga="icon" class="o-icon o-rating__icon" aria-hidden="true"><!-- custom icon component --><!-- native css icon --><i class="mdi mdi-star mdi-24px"></i></span>
+      <!--v-if-->
+    </label><label class="o-rating__item"><input type="radio" data-oruga-input="radio" class="o-rating__input" name="rating" aria-label="4" value="4"><span data-oruga="icon" class="o-icon o-rating__icon" aria-hidden="true"><!-- custom icon component --><!-- native css icon --><i class="mdi mdi-star mdi-24px"></i></span>
+      <!--v-if-->
+    </label><label class="o-rating__item"><input type="radio" data-oruga-input="radio" class="o-rating__input" name="rating" aria-label="5" value="5"><span data-oruga="icon" class="o-icon o-rating__icon" aria-hidden="true"><!-- custom icon component --><!-- native css icon --><i class="mdi mdi-star mdi-24px"></i></span>
+      <!--v-if-->
+    </label></div>
+  <!--v-if-->
+</div>"
+`;
