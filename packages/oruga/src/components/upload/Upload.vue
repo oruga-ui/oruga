@@ -9,7 +9,7 @@ import { computed, ref, useAttrs, useTemplateRef, watch } from "vue";
 
 import { getDefault } from "@/utils/config";
 import { File } from "@/utils/ssr";
-import { isTrueish } from "@/utils/helpers";
+import { isDefined, isTrueish } from "@/utils/helpers";
 import { defineClasses, useInputHandler } from "@/composables";
 
 import { injectField, mergeFieldAttrs } from "../field/fieldInjection";
@@ -57,6 +57,11 @@ const emits = defineEmits<{
      * @param value {object | object[] | File | File[]} - updated modelValue prop
      */
     "update:model-value": [value: ModelValue];
+    /**
+     * Oversized files from one selection or drop, in selection order
+     * @param files {File[]} - files exceeding maxFileSize
+     */
+    "file-size-rejected": [files: File[]];
     /**
      * on input focus event
      * @param event {Event} - native event
@@ -130,43 +135,54 @@ function onFileChange(event: Event | DragEvent): void {
         if (props.native) vmodel.value = undefined;
     }
 
-    // multiple upload
-    if (isTrueish(props.multiple)) {
-        // always new values if native or undefined local
-        const values =
-            props.native || !vmodel.value || !Array.isArray(vmodel.value)
-                ? []
-                : [...vmodel.value];
+    const multiple = isTrueish(props.multiple);
+    if (!multiple && props.dragDrop && value.length !== 1) return;
 
-        for (let i = 0; i < value.length; i++) {
-            const file = value[i];
-            // add file when type is valid
-            if (checkType(file)) values.push(file);
-        }
-        vmodel.value = values as ModelValue;
-    }
-    // single uplaod
-    else {
-        // only one element in case drag drop mode and isn't multiple
-        if (props.dragDrop && value.length !== 1) return;
-        else {
-            const file = value[0];
-            // add file when type is valid
-            if (checkType(file)) vmodel.value = file as ModelValue;
-            // else clear input
-            else if (vmodel.value) {
-                vmodel.value = undefined;
-                clearInput();
-            } else {
-                // Force input back to empty state and recheck validity
-                clearInput();
-                checkHtml5Validity();
-                return;
-            }
-        }
+    const maxSize = props.maxFileSize;
+    const accepted: File[] = [];
+    let oversized: File[] | undefined;
+    for (const file of value) {
+        if (isDefined(maxSize) && file.size > maxSize)
+            (oversized ??= []).push(file);
+        else if (checkType(file)) accepted.push(file);
     }
 
-    if (!props.dragDrop) checkHtml5Validity();
+    // The picker submits its current batch, not the accumulated model.
+    const input = inputRef.value;
+    if (
+        isDefined(maxSize) &&
+        input &&
+        event.currentTarget === input &&
+        accepted.length !== value.length
+    ) {
+        if (accepted.length && typeof DataTransfer === "function") {
+            const transfer = new DataTransfer();
+            for (const file of accepted) transfer.items.add(file);
+            if (!Reflect.set(input, "files", transfer.files)) clearInput();
+        } else clearInput();
+    }
+    let validate = !props.dragDrop;
+
+    if (multiple) {
+        if (props.native || accepted.length || !oversized) {
+            vmodel.value = (
+                !props.native && Array.isArray(vmodel.value)
+                    ? [...vmodel.value, ...accepted]
+                    : accepted
+            ) as ModelValue;
+        }
+    } else if (accepted.length) {
+        vmodel.value = accepted[0] as ModelValue;
+    } else if (vmodel.value) {
+        vmodel.value = undefined;
+        clearInput();
+    } else {
+        clearInput();
+        validate = true;
+    }
+
+    if (oversized) emits("file-size-rejected", oversized);
+    if (validate) checkHtml5Validity();
 }
 
 /** Reset file input value */
