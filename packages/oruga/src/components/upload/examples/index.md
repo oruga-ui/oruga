@@ -20,6 +20,10 @@ import VariantsCode from "./variants.vue?raw";
 
 Enable drag and drop using the `drag-drop` prop. To allow multiple files to be uploaded, set the `multiple` prop.
 
+Set `max-file-size` in bytes to keep files up to and including the limit. The event `file-size-rejected` reports all oversized files from one batch, even if they also fail `accept`. This is client-side feedback; validate uploads on the server as well.
+
+With `multiple` and `:native="false"`, accepted files are appended to `v-model`. The native input does not accumulate picker selections or add dropped files. Build the request from `v-model` to submit all accepted files.
+
 <ExampleViewer :component="DragDrop" :code="DragDropCode" />
 
 ### Disabled
