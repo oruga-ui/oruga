@@ -4,7 +4,6 @@ import {
     expect,
     afterEach,
     beforeEach,
-    onTestFinished,
     vi,
     type MockInstance,
 } from "vitest";
@@ -644,6 +643,32 @@ describe("ODrawer tests", () => {
     });
 
     describe("classes", () => {
+        /**
+         * Mocks the user preference for reduced motion.
+         * `matchMedia` is already a mock in the test setup, so spying on it would not be restored afterwards.
+         * @returns a function to restore the previous `matchMedia`
+         */
+        function mockReducedMotion(): () => void {
+            // the descriptor is restored, as reading the method would be an unbound method reference
+            const descriptor = Object.getOwnPropertyDescriptor(
+                window,
+                "matchMedia",
+            );
+            window.matchMedia = vi.fn(
+                (query: string) =>
+                    ({
+                        matches: true,
+                        media: query,
+                        addEventListener: vi.fn(),
+                        removeEventListener: vi.fn(),
+                    }) as unknown as MediaQueryList,
+            );
+            return () => {
+                if (descriptor)
+                    Object.defineProperty(window, "matchMedia", descriptor);
+            };
+        }
+
         test("toggles the active class", async () => {
             const wrapper = mountDrawer({ active: true });
             const dialog = wrapper.find("dialog");
@@ -674,26 +699,16 @@ describe("ODrawer tests", () => {
         });
 
         test("renders the mobile class on small screens", () => {
-            // `matchMedia` is already a mock of the test setup, so the spy would not be restored
-            const original = window.matchMedia;
-            onTestFinished(() => {
-                window.matchMedia = original;
-            });
-            window.matchMedia = vi.fn(
-                (query: string) =>
-                    ({
-                        matches: true,
-                        media: query,
-                        addEventListener: vi.fn(),
-                        removeEventListener: vi.fn(),
-                    }) as unknown as MediaQueryList,
-            );
+            const restoreMatchMedia = mockReducedMotion();
+            try {
+                const wrapper = mountDrawer({ mobileBreakpoint: "768px" });
 
-            const wrapper = mountDrawer({ mobileBreakpoint: "768px" });
-
-            expect(wrapper.find("dialog").classes("o-drawer--mobile")).toBe(
-                true,
-            );
+                expect(wrapper.find("dialog").classes("o-drawer--mobile")).toBe(
+                    true,
+                );
+            } finally {
+                restoreMatchMedia();
+            }
         });
 
         test("renders no mobile class on large screens", () => {
