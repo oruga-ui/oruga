@@ -45,7 +45,8 @@ function onClose(_event: Event, returnValue?: string): void {
                         autocomplete="email"
                         autofocus
                         placeholder="Your email"
-                        required />
+                        required
+                        expanded />
                 </o-field>
 
                 <o-field label="Password">
@@ -54,7 +55,8 @@ function onClose(_event: Event, returnValue?: string): void {
                         autocomplete="current-password"
                         password-reveal
                         placeholder="Your password"
-                        required />
+                        required
+                        expanded />
                 </o-field>
 
                 <o-field>
