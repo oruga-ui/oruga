@@ -55,6 +55,11 @@
 
 ## [0.14.5](https://github.com/oruga-ui/oruga/compare/v0.14.4...v0.14.5) (2026-11-02)
 
+### Hint
+[#1779](https://github.com/oruga-ui/oruga/issues/1779) ([f5c7d06](https://github.com/oruga-ui/oruga/commit/f5c7d06c91da0d94e3bf947fa9eec88c919f3317)) unintentionally introduced a breaking change for programmatic components. The new Vue app instance used by programmatic components does not inherit the full application context of the original app anymore, which affects libraries that depend on app-level configuration, such as Vue I18n's `useI18n()`.
+
+Starting with v0.14.7 ([#1856](https://github.com/oruga-ui/oruga/issues/1856)) ([3d0e44b](https://github.com/oruga-ui/oruga/commit/3d0e44be1c70cb0515ecfe901028d71d28203eb8)), the `configureApp` option allows the new Vue app instance to be configured for programmatic components.
+
 ### Bug Fixes
 
 * **programmatic:** don't write idPrefix to the base app config ([#1779](https://github.com/oruga-ui/oruga/issues/1779)) ([f5c7d06](https://github.com/oruga-ui/oruga/commit/f5c7d06c91da0d94e3bf947fa9eec88c919f3317)), closes [#1532](https://github.com/oruga-ui/oruga/issues/1532)
