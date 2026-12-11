@@ -20,6 +20,7 @@ export * from "./pagination";
 export * from "./popover";
 export * from "./programmatic";
 export * from "./radio";
+export * from "./rating";
 export * from "./select";
 export * from "./skeleton";
 export * from "./sidebar";
