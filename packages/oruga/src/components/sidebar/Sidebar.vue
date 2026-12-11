@@ -19,6 +19,7 @@ import type { CloseEventArgs } from "../programmatic";
 /**
  * A sidebar to use as overlay.
  * @displayName Sidebar
+ * @deprecated Since v0.15.0 - use the `ODrawer` component instead
  * @style _sidebar.scss
  */
 defineOptions({
