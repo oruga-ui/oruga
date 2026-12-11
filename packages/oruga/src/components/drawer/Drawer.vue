@@ -41,8 +41,6 @@ defineOptions({
     name: "ODrawer",
     configField: "drawer",
     inheritAttrs: false,
-    // the exposed `close` plays the leave animation and emits `close` afterwards
-    deferredClose: true,
 });
 
 const props = withDefaults(defineProps<DrawerProps<C>>(), {

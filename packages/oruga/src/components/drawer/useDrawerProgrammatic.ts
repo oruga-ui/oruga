@@ -51,6 +51,9 @@ export class DrawerProgrammaticFactory extends ProgrammaticFactory {
             {
                 props: componentProps, // component specific props
                 onClose: options.onClose, // on close event handler
+                // define that the component exposes a `close` function
+                // which emits a `close` event after the leave animation
+                deferredClose: true,
             },
             target, // target the component get rendered into
         );
