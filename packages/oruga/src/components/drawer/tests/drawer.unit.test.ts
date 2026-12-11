@@ -4,6 +4,7 @@ import {
     expect,
     afterEach,
     beforeEach,
+    onTestFinished,
     vi,
     type MockInstance,
 } from "vitest";
@@ -16,7 +17,8 @@ import type { DrawerProps } from "../props";
 describe("ODrawer tests", () => {
     enableAutoUnmount(afterEach);
 
-    const global = { stubs: { teleport: true } };
+    // the teleport is not stubbed, because the stub remounts the dialog on every update
+    const global = {};
 
     function mountDrawer(props?: DrawerProps): ReturnType<typeof mount> {
         return mount(ODrawer, {
@@ -654,7 +656,11 @@ describe("ODrawer tests", () => {
         });
 
         test("renders the teleport class", () => {
-            const wrapper = mountDrawer({ teleport: true });
+            // the teleport has to be stubbed to find the dialog in the wrapper
+            const wrapper = mount(ODrawer, {
+                props: { animation: false, teleport: true },
+                global: { stubs: { teleport: true } },
+            });
             expect(wrapper.find("dialog").classes("o-drawer--teleport")).toBe(
                 true,
             );
@@ -668,8 +674,13 @@ describe("ODrawer tests", () => {
         });
 
         test("renders the mobile class on small screens", () => {
-            vi.spyOn(window, "matchMedia").mockImplementation(
-                (query) =>
+            // `matchMedia` is already a mock of the test setup, so the spy would not be restored
+            const original = window.matchMedia;
+            onTestFinished(() => {
+                window.matchMedia = original;
+            });
+            window.matchMedia = vi.fn(
+                (query: string) =>
                     ({
                         matches: true,
                         media: query,

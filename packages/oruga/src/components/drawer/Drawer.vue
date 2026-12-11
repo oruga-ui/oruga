@@ -768,7 +768,13 @@ defineExpose({ close, confirm });
 
             <!-- Footer -->
             <footer
-                v-if="$slots['footer'] || cancelButton || confirmButton"
+                v-if="
+                    $slots['footer'] ||
+                    $slots['cancelButton'] ||
+                    $slots['confirmButton'] ||
+                    cancelButton ||
+                    confirmButton
+                "
                 :class="footerClasses">
                 <slot name="footer" :close="close" :confirm="confirm">
                     <OButton

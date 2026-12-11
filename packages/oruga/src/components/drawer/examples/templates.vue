@@ -12,7 +12,7 @@ function onClose(_event: Event, value?: string): void {
 </script>
 
 <template>
-    <section>
+    <section class="odocs-spaced">
         <p>
             <o-button
                 label="Open Drawer (named slots)"

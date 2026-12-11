@@ -41,7 +41,6 @@ function formDrawer(): void {
 
             <o-button
                 label="Open Drawer (Component)"
-                size="medium"
                 variant="primary"
                 aria-haspopup="dialog"
                 @click="formDrawer()" />

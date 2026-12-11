@@ -13,12 +13,13 @@ describe("useDrawerProgrammatic tests", () => {
     });
 
     afterEach(() => {
+        // clear factory items and flush the deferred destroy of the drawers
+        factory.closeAll();
+        vi.runAllTimers();
+
         // clear body after each test
         document.body.innerHTML = "";
         vi.useRealTimers();
-
-        // clear factory items
-        factory.closeAll();
     });
 
     enableAutoUnmount(afterEach);
