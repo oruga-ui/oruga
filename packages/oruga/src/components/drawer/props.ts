@@ -58,13 +58,13 @@ export type DrawerProps<C extends Component = Component> = {
     /** Close the drawer when the confirm button is pressed */
     closeOnConfirm?: boolean;
     /**
-     * Set `true` to remove the body scrollbar.
-     * When `false`, a non-scrollable scrollbar will be kept to avoid moving the background,
-     * but will set the body to a fixed position, which may break some layouts.
-     * The scroll is only blocked while the drawer is open with a `backdrop`;
-     * a drawer without a backdrop leaves the page scroll untouched.
+     * Prevents background scrolling while open.
+     * `clip` clips the page at the viewport and hides the body scrollbar via `overflow: hidden`.
+     * `keep` keeps an inert scrollbar via `position: fixed` to prevent layout shift, which may break some layouts.
+     * `off` does not prevent background scrolling.
+     * @values clip, keep, off
      */
-    blockScroll?: boolean;
+    scrollLock?: "clip" | "keep" | "off";
     /**
      * Icon pack to use for the close icon
      * @values mdi, fa, fas and any other custom icon pack
@@ -164,8 +164,8 @@ export type DrawerClasses = Partial<{
     confirmButtonClass: ComponentClass;
     /** Class of the footer cancel button element */
     cancelButtonClass: ComponentClass;
-    /** Class of the body while a drawer with a backdrop is open and `blockScroll` is `true` (the scrollbar is clipped) */
+    /** Class of the body while a drawer with a backdrop is open and `scrollLock` is `clip` (the scrollbar is clipped) */
     scrollClipClass: ComponentClass;
-    /** Class of the body while a drawer with a backdrop is open and `blockScroll` is `false` (the scrollbar is kept) */
+    /** Class of the body while a drawer with a backdrop is open and `scrollLock` is `keep` (the scrollbar is kept) */
     scrollKeepClass: ComponentClass;
 }>;

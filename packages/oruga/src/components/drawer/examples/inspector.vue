@@ -142,17 +142,17 @@ const inspectData: InspectData<DrawerClasses, DrawerProps> = {
     scrollClipClass: {
         class: "scrollClipClass",
         description: "Class of the body when is visible and scroll is clipped.",
-        properties: ["blockScroll"],
+        properties: ["scrollLock"],
         action: (data): void => {
-            data.blockScroll = true;
+            data.scrollLock = "clip";
         },
     },
     scrollKeepClass: {
         class: "scrollKeepClass",
         description: "Class of the body when is visible and scroll is kept.",
-        properties: ["blockScroll"],
+        properties: ["scrollLock"],
         action: (data): void => {
-            data.blockScroll = false;
+            data.scrollLock = "keep";
         },
     },
 };

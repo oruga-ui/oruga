@@ -23,7 +23,7 @@ import {
     useAnimationsAPI,
     useEventListener,
     useMatchMedia,
-    usePreventScrolling,
+    useScrollLock,
     useTeleport,
 } from "@/composables";
 
@@ -62,7 +62,7 @@ const props = withDefaults(defineProps<DrawerProps<C>>(), {
     closeable: () => getDefault("drawer.closeable", false),
     closeOnEscape: () => getDefault("drawer.closeOnEscape", true),
     closeOnConfirm: () => getDefault("drawer.closeOnConfirm", false),
-    blockScroll: () => getDefault("drawer.blockScroll", false),
+    scrollLock: () => getDefault("drawer.scrollLock", "keep"),
     iconPack: () => getDefault("drawer.iconPack"),
     closeIcon: () => getDefault("drawer.closeIcon", "close"),
     closeIconSize: () => getDefault("drawer.closeIconSize"),
@@ -327,8 +327,6 @@ function closeDialog(): void {
 
 // #region --- Scroll Feature ---
 
-const toggleScroll = usePreventScrolling(() => props.blockScroll);
-
 /**
  * Whether the page scroll is locked by this drawer.
  * The lock is held from the open until the dialog has actually been closed,
@@ -337,7 +335,15 @@ const toggleScroll = usePreventScrolling(() => props.blockScroll);
  */
 const isScrollLocked = ref(false);
 
-watch(isScrollLocked, toggleScroll, { flush: "post" });
+useScrollLock(isScrollLocked, () => props.scrollLock);
+
+watch(
+    () => props.backdrop,
+    (value) => {
+        if (isActive.value) isScrollLocked.value = value;
+    },
+    { flush: "post" },
+);
 
 // #endregion --- Scroll Feature ---
 

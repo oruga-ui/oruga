@@ -43,7 +43,7 @@ A drawer needs an accessible name. A `title` labels the drawer automatically, ot
 
 ### Closing
 
-By default the drawer closes when the user presses the escape key or clicks outside of the panel, which can be turned off with `closeOnEscape` and `closeOnBackdrop`. With `backdrop` the drawer is opened as modal dialog and the rest of the page becomes inert. In that case the `blockScroll` property controls how the page scrolling is blocked.
+By default the drawer closes when the user presses the escape key or clicks outside of the panel, which can be turned off with `closeOnEscape` and `closeOnBackdrop`. With `backdrop` the drawer is opened as modal dialog and the rest of the page becomes inert. In that case the `scrollLock` property controls how the page scrolling is blocked.
 
 The `cancel` event is emitted when the user wishes to dismiss the drawer, and the `close` event when it has been closed. A `close` event carries the optional return value of the `close` function, `"cancel"` for the cancel button or `"confirm"` for `closeOnConfirm`.
 

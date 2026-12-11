@@ -1630,11 +1630,22 @@ describe("ODrawer tests", () => {
             );
         });
 
-        test("clips the scroll with blockScroll", async () => {
-            mountDrawer({ active: true, backdrop: true, blockScroll: true });
+        test("clips the scroll with scrollLock", async () => {
+            mountDrawer({ active: true, backdrop: true, scrollLock: "clip" });
             await nextTick();
             expect(document.body.classList.contains("o-scroll-clip")).toBe(
                 true,
+            );
+            expect(document.body.classList.contains("o-scroll-keep")).toBe(
+                false,
+            );
+        });
+
+        test("does not lock the scroll with scrollLock off", async () => {
+            mountDrawer({ active: true, backdrop: true, scrollLock: "off" });
+            await nextTick();
+            expect(document.body.classList.contains("o-scroll-clip")).toBe(
+                false,
             );
             expect(document.body.classList.contains("o-scroll-keep")).toBe(
                 false,

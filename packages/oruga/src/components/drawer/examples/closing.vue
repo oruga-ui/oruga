@@ -5,7 +5,7 @@ const active = ref(false);
 const backdrop = ref(true);
 const closeOnEscape = ref(true);
 const closeOnBackdrop = ref(true);
-const blockScroll = ref(false);
+const scrollLock = ref<"clip" | "keep" | "off">("keep");
 
 const log = ref<string[]>([]);
 
@@ -20,7 +20,11 @@ function addLog(message: string): void {
             <o-switch v-model="backdrop" label="Backdrop" />
             <o-switch v-model="closeOnEscape" label="Close on escape" />
             <o-switch v-model="closeOnBackdrop" label="Close on backdrop" />
-            <o-switch v-model="blockScroll" label="Block scroll" />
+            <o-select v-model="scrollLock" aria-label="Scroll lock">
+                <option value="clip">Clip</option>
+                <option value="keep">Keep</option>
+                <option value="off">Off</option>
+            </o-select>
         </o-field>
 
         <o-button
@@ -40,7 +44,7 @@ function addLog(message: string): void {
             :backdrop="backdrop"
             :close-on-escape="closeOnEscape"
             :close-on-backdrop="closeOnBackdrop"
-            :block-scroll="blockScroll"
+            :scroll-lock="scrollLock"
             cancel-button="Cancel"
             confirm-button="Done"
             close-on-confirm
