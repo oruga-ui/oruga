@@ -1411,6 +1411,7 @@ describe("ODrawer tests", () => {
     describe("animation", () => {
         type FakeAnimation = {
             playState: string;
+            playbackRate: number;
             finished: Promise<void>;
             reverse: ReturnType<typeof vi.fn>;
             cancel: ReturnType<typeof vi.fn>;
@@ -1421,12 +1422,28 @@ describe("ODrawer tests", () => {
         let animate: MockInstance<HTMLElement["animate"]>;
 
         beforeEach(() => {
+            vi.spyOn(window, "matchMedia").mockImplementation(
+                (query) =>
+                    ({
+                        matches: false,
+                        media: query,
+                        onchange: null,
+                        addListener: vi.fn(),
+                        removeListener: vi.fn(),
+                        addEventListener: vi.fn(),
+                        removeEventListener: vi.fn(),
+                        dispatchEvent: vi.fn(),
+                    }) as MediaQueryList,
+            );
             animation = {
                 playState: "running",
+                playbackRate: 1,
                 finished: new Promise<void>((resolve) => {
                     resolveFinished = resolve;
                 }),
-                reverse: vi.fn(),
+                reverse: vi.fn(() => {
+                    animation.playbackRate *= -1;
+                }),
                 cancel: vi.fn(),
             };
             // replace the Web Animations API mock of the test setup
@@ -1509,6 +1526,7 @@ describe("ODrawer tests", () => {
         });
 
         test("closes the dialog after the leave animation has finished", async () => {
+            const closeSpy = vi.spyOn(HTMLDialogElement.prototype, "close");
             const wrapper = mountDrawer({ active: true, animation: undefined });
             const dialog = wrapper.find("dialog").element as HTMLDialogElement;
             expect(dialog.open).toBe(true);
@@ -1523,7 +1541,10 @@ describe("ODrawer tests", () => {
             resolveFinished();
             await flushPromises();
 
-            expect(dialog.open).toBe(false);
+            expect(closeSpy).toHaveBeenCalledOnce();
+            expect(
+                (wrapper.find("dialog").element as HTMLDialogElement).open,
+            ).toBe(false);
         });
 
         test("stays open when reopened while the leave animation is playing", async () => {
