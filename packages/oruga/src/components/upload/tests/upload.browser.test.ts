@@ -83,6 +83,18 @@ describe("Upload file size limit", () => {
         },
     );
 
+    test("an accept-only rejection preserves the append-mode update", async () => {
+        const { select, updates, rejections } = await setup({
+            multiple: true,
+            native: false,
+            accept: ".pdf",
+            maxFileSize: 4,
+            modelValue: [seed],
+        });
+        await select([wrongType]);
+        expect(updates).toStrictEqual([["seed.pdf"]]);
+        expect(rejections).toStrictEqual([]);
+    });
     test("dropping a mixed batch does not replace the picker files", async () => {
         const { select, formFiles, updates, rejections } = await setup({
             multiple: true,

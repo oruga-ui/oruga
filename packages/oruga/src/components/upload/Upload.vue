@@ -140,10 +140,9 @@ function onFileChange(event: Event | DragEvent): void {
 
     const maxSize = props.maxFileSize;
     const accepted: File[] = [];
-    let oversized: File[] | undefined;
+    const oversized: File[] = [];
     for (const file of value) {
-        if (isDefined(maxSize) && file.size > maxSize)
-            (oversized ??= []).push(file);
+        if (isDefined(maxSize) && file.size > maxSize) oversized.push(file);
         else if (checkType(file)) accepted.push(file);
     }
 
@@ -164,7 +163,7 @@ function onFileChange(event: Event | DragEvent): void {
     let validate = !props.dragDrop;
 
     if (multiple) {
-        if (props.native || accepted.length || !oversized) {
+        if (props.native || accepted.length || oversized.length === 0) {
             vmodel.value = (
                 !props.native && Array.isArray(vmodel.value)
                     ? [...vmodel.value, ...accepted]
@@ -181,7 +180,7 @@ function onFileChange(event: Event | DragEvent): void {
         validate = true;
     }
 
-    if (oversized) emits("file-size-rejected", oversized);
+    if (oversized.length > 0) emits("file-size-rejected", oversized);
     if (validate) checkHtml5Validity();
 }
 
