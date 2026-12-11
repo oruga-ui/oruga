@@ -581,15 +581,17 @@ describe("ODrawer tests", () => {
         test("captures the pointer on the handle while dragging", async () => {
             const { handle } = await mountResizable();
             const el = handle.element as HTMLElement;
-            el.setPointerCapture = vi.fn();
+            const setPointerCapture = vi.fn();
+            const releasePointerCapture = vi.fn();
+            el.setPointerCapture = setPointerCapture;
             el.hasPointerCapture = vi.fn(() => true);
-            el.releasePointerCapture = vi.fn();
+            el.releasePointerCapture = releasePointerCapture;
 
             el.dispatchEvent(pointer("pointerdown", 300));
-            expect(el.setPointerCapture).toHaveBeenCalledOnce();
+            expect(setPointerCapture).toHaveBeenCalledOnce();
 
             el.dispatchEvent(pointer("pointerup", 300));
-            expect(el.releasePointerCapture).toHaveBeenCalledOnce();
+            expect(releasePointerCapture).toHaveBeenCalledOnce();
         });
 
         test("stops resizing when the pointer is cancelled", async () => {
@@ -990,8 +992,16 @@ describe("ODrawer tests", () => {
 
     describe("injected component", () => {
         const Injected = defineComponent({
-            props: { label: { type: String, default: "" } },
-            emits: ["close", "ping"],
+            props: {
+                /** Label rendered by the injected component. */
+                label: { type: String, default: "" },
+            },
+            emits: [
+                // eslint-disable-next-line vue/no-unused-emit-declarations
+                "close",
+                // eslint-disable-next-line vue/no-unused-emit-declarations
+                "ping",
+            ],
             template: `<div>
                 <span class="injected-label">{{ label }}</span>
                 <button class="injected-close" @click="$emit('close', 'from-component')">close</button>
@@ -1441,8 +1451,12 @@ describe("ODrawer tests", () => {
                 await nextTick();
 
                 expect(animate).toHaveBeenCalledOnce();
-                const [keyframes] = animate.mock.calls[0];
-                expect(keyframes[0].transform).toBe(from);
+                const call = animate.mock.calls.at(0);
+                const keyframes = call?.[0];
+                const firstKeyframe = Array.isArray(keyframes)
+                    ? keyframes.at(0)
+                    : undefined;
+                expect(firstKeyframe?.transform).toBe(from);
             },
         );
 

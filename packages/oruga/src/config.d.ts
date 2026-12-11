@@ -1335,11 +1335,11 @@ In addition, any CSS selector string or an actual DOM node can be used.
                  */
                 cancelButtonClass: ClassDefinition;
                 /**
-                 * Class of the body while a drawer with a backdrop is open and `blockScroll` is `true` (the scrollbar is clipped)
+                 * Class of the body while a drawer with a backdrop is open and `scrollLock` is `clip` (the scrollbar is clipped)
                  */
                 scrollClipClass: ClassDefinition;
                 /**
-                 * Class of the body while a drawer with a backdrop is open and `blockScroll` is `false` (the scrollbar is kept)
+                 * Class of the body while a drawer with a backdrop is open and `scrollLock` is `keep` (the scrollbar is kept)
                  */
                 scrollKeepClass: ClassDefinition;
             }>;
