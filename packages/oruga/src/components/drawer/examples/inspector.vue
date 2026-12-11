@@ -54,7 +54,8 @@ const inspectData: InspectData<DrawerClasses, DrawerProps> = {
     },
     resizingClass: {
         class: "resizingClass",
-        description: "Class of the root element while the drawer is being resized.",
+        description:
+            "Class of the root element while the drawer is being resized.",
         info: "Drag the resize handle to see it in action!",
         properties: ["resizable"],
         action: (data): void => {

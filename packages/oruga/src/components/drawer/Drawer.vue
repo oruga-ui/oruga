@@ -211,8 +211,8 @@ onBeforeUnmount(() => {
     // do not leave an animation with a held end state behind
     cancelAnimation();
     isClosing = false;
-    closeDialog();
 });
+
 /**
  * Specifies the types of user actions that can be used to close the dialog.
  * See https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog#closedby
@@ -251,14 +251,10 @@ onMounted(() => {
     if (isActive.value) enter();
 });
 
-watch(
-    isActive,
-    (value) => {
-        if (value) enter();
-        else leave();
-    },
-    { flush: "post" },
-);
+watch(isActive, (value) => {
+    if (value) enter();
+    else leave();
+});
 
 /** Open the native dialog and play the enter animation. */
 function enter(): void {
@@ -287,7 +283,7 @@ function enter(): void {
  * @param returnValue - optional return value of the dialog
  */
 function leave(returnValue?: string): void {
-    if (!rootRef.value) return;
+    if (!rootRef.value?.open) return;
 
     // close immediately when there is nothing to animate
     if (!canPlay(rootRef.value, animationName.value)) {
@@ -315,12 +311,6 @@ function openDialog(): void {
     rootRef.value.returnValue = "";
     if (props.backdrop) rootRef.value.showModal();
     else rootRef.value.show();
-}
-
-/** Close the dialog. This also restores the focus to the previous focused element. */
-function closeDialog(): void {
-    if (!rootRef.value?.open) return;
-    rootRef.value.close();
 }
 
 // #endregion --- Dialog Feature ---

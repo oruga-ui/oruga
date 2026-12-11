@@ -29,7 +29,10 @@ describe("useDrawerProgrammatic tests", () => {
         });
 
         // open element
-        const { close, promise } = factory.open({ component, animation: false });
+        const { close, promise } = factory.open({
+            component,
+            animation: false,
+        });
 
         // check promise get called
         const handler = vi.fn();
@@ -169,7 +172,10 @@ describe("useDrawerProgrammatic tests", () => {
         document.body.querySelector<HTMLElement>("button")?.click();
         vi.runAllTimers();
 
-        expect(onClose).toHaveBeenCalledExactlyOnceWith(expect.any(Event), "abc");
+        expect(onClose).toHaveBeenCalledExactlyOnceWith(
+            expect.any(Event),
+            "abc",
+        );
     });
 
     test("header, body and footer props", () => {
@@ -184,10 +190,14 @@ describe("useDrawerProgrammatic tests", () => {
         });
 
         const drawer = document.body.querySelector('[data-oruga="drawer"]');
-        expect(drawer?.querySelector("h1")?.textContent?.trim()).toBe("My Title");
+        expect(drawer?.querySelector("h1")?.textContent?.trim()).toBe(
+            "My Title",
+        );
         expect(drawer?.textContent).toContain("My Content");
 
-        drawer?.querySelector<HTMLElement>(".o-drawer__confirm-button")?.click();
+        drawer
+            ?.querySelector<HTMLElement>(".o-drawer__confirm-button")
+            ?.click();
         expect(onConfirm).toHaveBeenCalledOnce();
     });
 
@@ -202,7 +212,11 @@ describe("useDrawerProgrammatic tests", () => {
     });
 
     test("accessible name", () => {
-        factory.open({ content: "Named", ariaLabel: "My Drawer", animation: false });
+        factory.open({
+            content: "Named",
+            ariaLabel: "My Drawer",
+            animation: false,
+        });
 
         const drawer = document.body.querySelector('[data-oruga="drawer"]');
         expect(drawer?.getAttribute("aria-label")).toBe("My Drawer");

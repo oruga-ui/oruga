@@ -1340,10 +1340,11 @@ describe("ODrawer tests", () => {
             });
         });
 
-        test("native close event closes the drawer", async () => {
+        test("native close event closes the drawer", () => {
             const wrapper = mountDrawer({ active: true });
+            const dialog = wrapper.find("dialog").element as HTMLDialogElement;
 
-            await wrapper.find("dialog").trigger("close");
+            dialog.close();
 
             expect(wrapper.emitted("update:active")).toStrictEqual([[false]]);
             expect(wrapper.emitted("close")).toHaveLength(1);
@@ -1397,13 +1398,12 @@ describe("ODrawer tests", () => {
 
         test("does not emit close when unmounting an open drawer", () => {
             const wrapper = mountDrawer({ active: true });
-            const dialog = wrapper.find("dialog").element as HTMLDialogElement;
-            expect(dialog.open).toBe(true);
+            expect(
+                (wrapper.find("dialog").element as HTMLDialogElement).open,
+            ).toBe(true);
 
             wrapper.unmount();
 
-            // the dialog got closed to restore the focus
-            expect(dialog.open).toBe(false);
             expect(wrapper.emitted("close")).toBeUndefined();
         });
     });

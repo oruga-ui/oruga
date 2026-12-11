@@ -50,6 +50,34 @@ const ANIMATION_PRESETS: Record<
         ],
         options: { duration: 150, easing: "ease-out", fill: "both" },
     },
+    "slide-from-left": {
+        keyframes: [
+            { opacity: 0, transform: "translateX(-100%)" },
+            { opacity: 1, transform: "translateX(0)" },
+        ],
+        options: { duration: 150, easing: "ease-out", fill: "both" },
+    },
+    "slide-from-right": {
+        keyframes: [
+            { opacity: 0, transform: "translateX(100%)" },
+            { opacity: 1, transform: "translateX(0)" },
+        ],
+        options: { duration: 150, easing: "ease-out", fill: "both" },
+    },
+    "slide-from-top": {
+        keyframes: [
+            { opacity: 0, transform: "translateY(-100%)" },
+            { opacity: 1, transform: "translateY(0)" },
+        ],
+        options: { duration: 150, easing: "ease-out", fill: "both" },
+    },
+    "slide-from-bottom": {
+        keyframes: [
+            { opacity: 0, transform: "translateY(100%)" },
+            { opacity: 1, transform: "translateY(0)" },
+        ],
+        options: { duration: 150, easing: "ease-out", fill: "both" },
+    },
     "slide-down": {
         keyframes: [
             { opacity: 0, transform: "translateY(-8px)" },
