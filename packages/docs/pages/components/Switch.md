@@ -4,7 +4,7 @@
 
 <section class="odocs-head">
 
-The **Switch** input component (also known as _toggle_) offers a choice between one of two values;
+The **Switch** input component (also known as _Toggle_) offers a choice between one of two values;
 it's a great option when you want the user to toggle a feature on or off.
 
 This component implements the W3C ARIA APG [Switch Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/switch/).
