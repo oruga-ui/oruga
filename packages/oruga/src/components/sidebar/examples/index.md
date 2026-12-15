@@ -15,6 +15,10 @@ import Programmatically from "./programmatically.vue";
 import ProgrammaticallyCode from "./programmatically.vue?raw";
 </script>
 
+::: warning Deprecated
+This component is deprecated since v0.15.0 and will be removed. Use the [Drawer](/components/Drawer) component instead.
+:::
+
 ### Base
 
 The sidebar can be positioned go appear from each side of the viewport using the `position` prop. Using `fullwidth` or `fullheight`, the sidebar overlaps the entire viewport width or height.
