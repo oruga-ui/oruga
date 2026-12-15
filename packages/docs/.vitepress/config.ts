@@ -39,6 +39,10 @@ const getStartedItems: DefaultTheme.SidebarItem[] = [
         link: "/documentation/composables",
     },
     {
+        text: "Testing",
+        link: "/documentation/testing",
+    },
+    {
         text: "Nuxt",
         link: "/documentation/nuxt",
     },
