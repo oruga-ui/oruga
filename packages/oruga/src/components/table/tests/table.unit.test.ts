@@ -566,7 +566,7 @@ describe("OTable tests", () => {
                     perPage,
                     paginated: true,
                     data,
-                    defaultSort: "name",
+                    sorted: [{ field: "name", direction: "asc" }],
                 },
             });
             await nextTick(); // await column rendered
@@ -609,8 +609,7 @@ describe("OTable tests", () => {
                     perPage,
                     paginated: true,
                     data,
-                    defaultSort: "name",
-                    defaultSortDirection: "desc",
+                    sorted: [{ field: "name", direction: "desc" }],
                 },
             });
             await nextTick(); // await column rendered
@@ -692,12 +691,12 @@ describe("OTable tests", () => {
             expect(wrapper.find("tbody td").text()).toBe("2");
         });
 
-        test("does not emit sort for the default sort", async () => {
+        test("does not emit sort for the initial sorted", async () => {
             const wrapper = mount(OTable, {
                 props: {
                     columns: [{ label: "ID", field: "id", sortable: true }],
                     data: [{ id: 2 }, { id: 1 }],
-                    defaultSort: "id",
+                    sorted: [{ field: "id", direction: "asc" }],
                 },
             });
             await nextTick(); // await column rendered
@@ -807,7 +806,7 @@ describe("OTable tests", () => {
                     perPage,
                     paginated: true,
                     data,
-                    defaultSort: "name",
+                    sorted: [{ field: "name", direction: "asc" }],
                 },
             });
             await nextTick(); // await column rendered
@@ -866,7 +865,7 @@ describe("OTable tests", () => {
                     perPage,
                     paginated: true,
                     data,
-                    defaultSort: "name",
+                    sorted: [{ field: "name", direction: "asc" }],
                 },
             });
             await nextTick(); // await column rendered
@@ -969,11 +968,11 @@ describe("OTable tests", () => {
             });
             expect(wrapper.emitted("sort")![1][1]).toBe("asc");
 
-            const sortChanges = wrapper.emitted("sort-change")!;
+            const sortChanges = wrapper.emitted("update:sorted")!;
             expect(sortChanges).toHaveLength(2);
             expect(sortChanges[1][0]).toMatchObject([
-                { column: { field: "team" }, direction: "asc" },
-                { column: { field: "name" }, direction: "asc" },
+                { field: "team", direction: "asc" },
+                { field: "name", direction: "asc" },
             ]);
         });
 
@@ -1009,12 +1008,12 @@ describe("OTable tests", () => {
             expect(ths[2].attributes("aria-sort")).toBeUndefined();
             expect(ths[1].attributes("aria-sort")).toBe("ascending");
 
-            // removing a column does not emit `sort`, but `sort-change`
+            // removing a column does not emit `sort`, but updates `sorted`
             expect(wrapper.emitted("sort")).toHaveLength(3);
-            const sortChanges = wrapper.emitted("sort-change")!;
+            const sortChanges = wrapper.emitted("update:sorted")!;
             expect(sortChanges).toHaveLength(4);
             expect(sortChanges[3][0]).toMatchObject([
-                { column: { field: "name" }, direction: "asc" },
+                { field: "name", direction: "asc" },
             ]);
 
             // removing the last sorted column restores the original order
@@ -1022,7 +1021,7 @@ describe("OTable tests", () => {
             await ths[1].trigger("click");
             expect(getIds(wrapper)).toStrictEqual(["1", "2", "3", "4"]);
             expect(ths[1].attributes("aria-sort")).toBeUndefined();
-            expect(wrapper.emitted("sort-change")![5][0]).toStrictEqual([]);
+            expect(wrapper.emitted("update:sorted")![5][0]).toStrictEqual([]);
         });
 
         test("remove a column after toggling it away from the defaultSortDirection", async () => {
@@ -1090,8 +1089,8 @@ describe("OTable tests", () => {
             expect(getPriorities(wrapper)).toStrictEqual(["", "", ""]);
             expect(ths[1].attributes("aria-sort")).toBe("descending");
             expect(ths[2].classes("o-table__th--sorted")).toBeFalsy();
-            expect(wrapper.emitted("sort-change")!.at(-1)![0]).toMatchObject([
-                { column: { field: "name" }, direction: "desc" },
+            expect(wrapper.emitted("update:sorted")!.at(-1)![0]).toMatchObject([
+                { field: "name", direction: "desc" },
             ]);
 
             // without the key a sorted column is not removed from the sorting
@@ -1099,17 +1098,17 @@ describe("OTable tests", () => {
             expect(ths[1].attributes("aria-sort")).toBe("ascending");
         });
 
-        test("sort by multiple default sort columns", async () => {
+        test("sort by multiple initial sorted columns", async () => {
             const wrapper = mount(OTable, {
                 props: {
                     columns,
                     data: people,
                     sortMultiple: true,
-                    defaultSort: [
-                        ["team", "desc"],
-                        ["unknown", "asc"],
-                        ["name", "asc"],
-                        ["team", "asc"],
+                    sorted: [
+                        { field: "team", direction: "desc" },
+                        { field: "unknown", direction: "asc" },
+                        { field: "name", direction: "asc" },
+                        { field: "team", direction: "asc" },
                     ],
                 },
             });
@@ -1120,19 +1119,19 @@ describe("OTable tests", () => {
             expect(getPriorities(wrapper)).toStrictEqual(["", "2", "1"]);
             expect(ths[2].attributes("aria-sort")).toBe("descending");
 
-            // the initial sort is not a change of the sorting
+            // the initial sorting is not a change of the sorting
             expect(wrapper.emitted("sort")).toBeUndefined();
-            expect(wrapper.emitted("sort-change")).toBeUndefined();
+            expect(wrapper.emitted("update:sorted")).toBeUndefined();
         });
 
-        test("only use the first default sort column without sortMultiple", async () => {
+        test("only use the first sorted column without sortMultiple", async () => {
             const wrapper = mount(OTable, {
                 props: {
                     columns,
                     data: people,
-                    defaultSort: [
-                        ["team", "desc"],
-                        ["name", "asc"],
+                    sorted: [
+                        { field: "team", direction: "desc" },
+                        { field: "name", direction: "asc" },
                     ],
                 },
             });
@@ -1147,8 +1146,8 @@ describe("OTable tests", () => {
             await ths[1].trigger("click");
             expect(getIds(wrapper)).toStrictEqual(["2", "3", "4", "1"]);
             expect(ths[2].classes("o-table__th--sorted")).toBeFalsy();
-            expect(wrapper.emitted("sort-change")![0][0]).toMatchObject([
-                { column: { field: "name" }, direction: "asc" },
+            expect(wrapper.emitted("update:sorted")![0][0]).toMatchObject([
+                { field: "name", direction: "asc" },
             ]);
         });
 
@@ -1158,9 +1157,9 @@ describe("OTable tests", () => {
                     columns,
                     data: people,
                     sortMultiple: true,
-                    defaultSort: [
-                        ["team", "asc"],
-                        ["name", "desc"],
+                    sorted: [
+                        { field: "team", direction: "asc" },
+                        { field: "name", direction: "desc" },
                     ],
                 },
             });
@@ -1173,7 +1172,42 @@ describe("OTable tests", () => {
             expect(getIds(wrapper)).toStrictEqual(["5", "4", "2", "1", "3"]);
         });
 
-        test("emit the sorted columns without sorting the rows when backend sorted", async () => {
+        test("sort the rows when the sorted prop changes", async () => {
+            const wrapper = mount(OTable, {
+                props: {
+                    columns,
+                    data: people,
+                    sorted: [{ field: "name", direction: "asc" as const }],
+                    "onUpdate:sorted": (value: unknown) =>
+                        wrapper.setProps({ sorted: value as never }),
+                },
+            });
+            await nextTick(); // await column rendered
+            expect(getIds(wrapper)).toStrictEqual(["2", "3", "4", "1"]);
+
+            // an external change sorts the rows without emitting
+            await wrapper.setProps({
+                sorted: [{ field: "name", direction: "desc" }],
+            });
+            expect(getIds(wrapper)).toStrictEqual(["1", "4", "3", "2"]);
+            expect(wrapper.findAll("thead th")[1].attributes("aria-sort")).toBe(
+                "descending",
+            );
+            expect(wrapper.emitted("update:sorted")).toBeUndefined();
+
+            // a user sort updates the bound value
+            await wrapper.findAll("thead th")[0].trigger("click");
+            expect(wrapper.props("sorted")).toStrictEqual([
+                { field: "id", direction: "asc" },
+            ]);
+            expect(getIds(wrapper)).toStrictEqual(["1", "2", "3", "4"]);
+
+            // a removed sorting restores the data order
+            await wrapper.setProps({ sorted: [] });
+            expect(getIds(wrapper)).toStrictEqual(["1", "2", "3", "4"]);
+        });
+
+        test("update the sorted model without sorting the rows when backend sorted", async () => {
             const wrapper = mount(OTable, {
                 props: {
                     columns,
@@ -1191,9 +1225,9 @@ describe("OTable tests", () => {
 
             expect(getIds(wrapper)).toStrictEqual(["1", "2", "3", "4"]);
             expect(getPriorities(wrapper)).toStrictEqual(["", "2", "1"]);
-            expect(wrapper.emitted("sort-change")!.at(-1)![0]).toMatchObject([
-                { column: { field: "team" }, direction: "asc" },
-                { column: { field: "name" }, direction: "desc" },
+            expect(wrapper.emitted("update:sorted")!.at(-1)![0]).toMatchObject([
+                { field: "team", direction: "asc" },
+                { field: "name", direction: "desc" },
             ]);
         });
 
@@ -1210,9 +1244,9 @@ describe("OTable tests", () => {
                     data: people,
                     sortMultiple: true,
                     mobileBreakpoint: "1000px",
-                    defaultSort: [
-                        ["team", "asc"],
-                        ["name", "asc"],
+                    sorted: [
+                        { field: "team", direction: "asc" },
+                        { field: "name", direction: "asc" },
                     ],
                 },
             });
@@ -1227,8 +1261,8 @@ describe("OTable tests", () => {
             await nextTick();
 
             expect(getIds(wrapper)).toStrictEqual(["1", "2", "3", "4"]);
-            expect(wrapper.emitted("sort-change")!.at(-1)![0]).toMatchObject([
-                { column: { field: "id" }, direction: "asc" },
+            expect(wrapper.emitted("update:sorted")!.at(-1)![0]).toMatchObject([
+                { field: "id", direction: "asc" },
             ]);
         });
     });

@@ -3121,10 +3121,6 @@ whether the value of the form's controls can be automatically completed by the b
                  */
                 backendSorting: boolean;
                 /**
-                 * Sets the default sort column and order — e.g. 'first_name' or ['first_name', 'desc'], or a list of them (if sortMultiple) — e.g. [['last_name', 'asc'], ['first_name', 'desc']]
-                 */
-                defaultSort: string | [string, "desc" | "asc"] | [string, "desc" | "asc"][];
-                /**
                  * Sets the default sort column direction on the first click
                  */
                 defaultSortDirection: "asc" | "desc";

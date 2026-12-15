@@ -42,9 +42,9 @@ export type TableColumnItem<T, K extends string = FieldKey<T>> = Omit<
         tdAttrsData: Array<object>;
     };
 
-export type TableSortColumn<T = unknown> = {
-    /** the sorted column */
-    column: TableColumn<T>;
+export type TableSort = {
+    /** the field of the sorted column */
+    field: string;
     /** the sort direction of the column */
     direction: "asc" | "desc";
 };

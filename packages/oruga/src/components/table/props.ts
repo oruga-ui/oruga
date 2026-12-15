@@ -1,5 +1,5 @@
 import type { ComponentClass, DeepKeys, DeepType } from "@/types";
-import type { TableColumn } from "./types";
+import type { TableColumn, TableSort } from "./types";
 
 export type TableProps<T> = {
     /** Override existing theme classes completely */
@@ -86,11 +86,10 @@ export type TableProps<T> = {
     /** Columns won't be sorted on clientside, use with `sort` event to sort in your backend */
     backendSorting?: boolean;
     /**
-     * Sets the default sort column and order — e.g. 'first_name' or ['first_name', 'desc'], or a list of them (if sortMultiple) — e.g. [['last_name', 'asc'], ['first_name', 'desc']]
-     * @type string | [string, 'asc' | 'desc'] | [string, 'asc' | 'desc'][]
+     * Sorted columns by their field and direction, ordered by sort priority - e.g. [{ field: 'last_name', direction: 'asc' }]. Supports v-model. Only columns with a `field` can be sorted.
+     * @type {field: string, direction: 'asc' | 'desc'}[]
      */
-    defaultSort?:
-        string | [string, "asc" | "desc"] | [string, "asc" | "desc"][];
+    sorted?: TableSort[];
     /**
      * Sets the default sort column direction on the first click
      * @type 'asc'|'desc'
