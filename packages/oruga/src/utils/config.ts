@@ -160,9 +160,18 @@ export function createOruga(
 }
 
 /**
- * Create a new oruga instance and set it as active even the plugin got not installed yet.
+ * Create a new oruga instance and set it as the active one immediately, without installing it into an app.
+ * Components and `useOruga()` read their defaults from the active instance, so this is meant for test setups
+ * where no app is mounted. Pass the result to the global plugins of your test utils (e.g. `config.global.plugins`).
+ * Browser APIs missing in jsdom are not polyfilled by this function.
  * @param config - Override or extend the default oruga config.
  * @returns A new Oruga instance.
+ * @example
+ * // vitest.setup.ts
+ * import { config } from "@vue/test-utils";
+ * import { createTestingOruga } from "@oruga-ui/oruga-next";
+ *
+ * config.global.plugins = [createTestingOruga()];
  */
 export function createTestingOruga(config: OrugaConfig = {}): Oruga {
     const oruga = createOruga(config);
