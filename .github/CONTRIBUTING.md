@@ -348,7 +348,7 @@ describe("OButton", () => {
 
 Import components using the `@/` alias (maps to `src/`). Always add a `toMatchSnapshot()` render test as the first case — it guards against accidental template regressions.
 
-The global Oruga plugin is pre-registered by `src/__tests__/vitest.setup.ts` via `createTestingOruga()`, so you don't need to install it in individual tests.
+The global Oruga plugin is pre-registered by `src/__tests__/vitest.setup.ts` via `createTestingOruga()`, so you don't need to install it in individual tests. The same file also polyfills the browser APIs jsdom lacks (dialog, popover, `animate`, `matchMedia`, `scrollTo`); add a polyfill there if a new component needs another one. See the [Testing](https://oruga-ui.com/documentation/testing) docs page for the user-facing explanation.
 
 ### Browser tests (`*.browser.test.ts`)
 
