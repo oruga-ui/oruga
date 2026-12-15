@@ -78,7 +78,7 @@ const props = withDefaults(
         ariaPasswordHideLabel: () =>
             getDefault("input.ariaPasswordHideLabel", "Hide password"),
         statusIcon: () => getDefault("statusIcon", true),
-        debounce: () => getDefault("autocomplete.debounce"),
+        debounce: () => getDefault("input.debounce"),
         id: () => useId(),
         useHtml5Validation: () => getDefault("useHtml5Validation", true),
         customValidity: "",

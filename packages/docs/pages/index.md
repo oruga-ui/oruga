@@ -4,8 +4,6 @@ title: Oruga
 description: Oruga is a lightweight UI components library for Vue.js without any CSS framework dependency.
 head:
     - - meta
-      - name: Oruga is a lightweight library of UI components for Vue.js without any CSS framework dependency.
-    - - meta
       - name: keywords
         content: oruga vue vuejs components ux ui css agnostic framework javascript typescript
 hero:

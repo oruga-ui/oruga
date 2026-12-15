@@ -18,9 +18,8 @@ In addition, if you don't want to style everything yourself, we've created sever
 
 🕹 To see Oruga in action, go to [examples](#examples).
 
-::: warning _Oruga for Vue 2.x deprecated_  
-Due to [EOL for Vue 2.x](https://v2.vuejs.org/lts/) at the end of the year 2023, from now on Oruga for Vue 2 ([`@oruga-ui/oruga`](https://www.npmjs.com/package/@oruga-ui/oruga)) is deprecated.
-Further enhancements will only be developed for [`@oruga-ui/oruga-next`](https://www.npmjs.com/package/@oruga-ui/oruga-next).
+::: warning _Oruga for Vue 2.x is deprecated_
+Vue 2 reached end of life at the end of 2023. The Vue 2 package ([`@oruga-ui/oruga`](https://www.npmjs.com/package/@oruga-ui/oruga)) is deprecated; further enhancements are developed for [`@oruga-ui/oruga-next`](https://www.npmjs.com/package/@oruga-ui/oruga-next).
 :::
 
 ## Setup
@@ -148,27 +147,9 @@ To add global types for components, we provide an global type export `@oruga-ui/
 }
 ```
 
-### Nuxt module
+### Nuxt 3
 
-Oruga doesn't provide a [Nuxt.js](https://nuxtjs.org) module at the moment.
-
-But you can use Nuxt.js plugins system adding a file (e.g. `oruga.js`) in your `plugins` folder containing:
-
-```js
-import Oruga from "@oruga-ui/oruga-next";
-
-export default defineNuxtPlugin((nuxtApp) => {
-    nuxtApp.vueApp.use(Oruga);
-});
-```
-
-To make this plugin available in your app, add this file to the `plugins` array in your `nuxt.config.js`:
-
-```js
-plugins: [{ src: "~plugins/oruga.js" }];
-```
-
-To understand how the plugins work with Nuxt.js, take a look at the [NuxtJS plugin documentation](https://v3.nuxtjs.org/guide/directory-structure/plugins/).
+Oruga doesn't provide an official Nuxt module, but it can be installed through Nuxt's plugin system. Follow the [Nuxt setup guide](/documentation/nuxt) for a step-by-step example.
 
 ## Accessibility
 

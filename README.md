@@ -96,25 +96,7 @@ If you want to see an example with a fully customized registration form using `T
 
 ### Using Oruga with Nuxt
 
-Oruga doesn't provide a [Nuxt.js](https://nuxtjs.org) module at the moment.
-
-You can use Nuxt.js plugins system adding a file (e.g. `oruga.js`) in your `plugins` folder containing:
-
-```js
-import Oruga from "@oruga-ui/oruga-next";
-
-export default defineNuxtPlugin((nuxtApp) => {
-    nuxtApp.vueApp.use(Oruga);
-});
-```
-
-To make this plugin available in your app, add this file to the `plugins` array in your `nuxt.config.js`
-
-```js
-plugins: [{ src: "~plugins/oruga.js" }];
-```
-
-To understand how the plugins work with Nuxt.js, take a look at the [NuxtJS plugin documentation](https://nuxtjs.org/guides/configuration-glossary/configuration-plugins).
+Oruga doesn't provide an official Nuxt module, but it can be installed through Nuxt's plugin system. See the [Nuxt setup guide](https://oruga-ui.com/documentation/nuxt) for a step-by-step example.
 
 ## Contributing
 

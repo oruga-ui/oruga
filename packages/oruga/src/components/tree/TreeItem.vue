@@ -48,7 +48,7 @@ const props = withDefaults(defineProps<TreeItemProps<T>>(), {
     animation: () => getDefault("tree.animation", "slide"),
     ariaLabel: undefined,
     ariaLabelledby: undefined,
-    checkboxAttrs: () => getDefault("listbox.checkboxAttrs"),
+    checkboxAttrs: () => getDefault("tree.checkboxAttrs"),
 });
 
 const emits = defineEmits<{
