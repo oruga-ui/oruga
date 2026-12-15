@@ -13,23 +13,42 @@ declare module "vitest" {
     }
 }
 
+/**
+ * Define only those properties which are not available on the target yet.
+ * This prevents overwriting a native or an already existing implementation
+ * (e.g. when jsdom adds support for an API or the setup runs in a real browser).
+ */
+function polyfill(
+    target: object,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    props: PropertyDescriptorMap & ThisType<any>,
+): void {
+    for (const [key, descriptor] of Object.entries(props)) {
+        if (key in target) continue;
+        Object.defineProperty(target, key, descriptor);
+    }
+}
+
 // mock window.machMedia function
-Object.defineProperty(window, "matchMedia", {
-    writable: true,
-    value: vi.fn().mockImplementation((query) => ({
-        matches: false,
-        media: query,
-        onchange: null,
-        addListener: vi.fn(), // deprecated
-        removeListener: vi.fn(), // deprecated
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-    })),
+polyfill(window, {
+    matchMedia: {
+        writable: true,
+        configurable: true,
+        value: vi.fn().mockImplementation((query) => ({
+            matches: false,
+            media: query,
+            onchange: null,
+            addListener: vi.fn(), // deprecated
+            removeListener: vi.fn(), // deprecated
+            addEventListener: vi.fn(),
+            removeEventListener: vi.fn(),
+            dispatchEvent: vi.fn(),
+        })),
+    },
 });
 
 // add missing Dialog jsdom implementation (https://github.com/jsdom/jsdom/issues/3294)
-Object.defineProperties(HTMLDialogElement.prototype, {
+polyfill(HTMLDialogElement.prototype, {
     show: {
         value() {
             this.open = true;
@@ -70,13 +89,16 @@ class MockToggleEvent extends Event {
     }
 }
 
-Object.defineProperty(globalThis, "ToggleEvent", {
-    value: MockToggleEvent,
-    writable: true,
+polyfill(globalThis, {
+    ToggleEvent: {
+        value: MockToggleEvent,
+        configurable: true,
+        writable: true,
+    },
 });
 
 // add missing PopoverAPI jsdom implementation (https://github.com/jsdom/jsdom/issues/3721)
-Object.defineProperties(HTMLElement.prototype, {
+polyfill(HTMLElement.prototype, {
     showPopover: {
         value() {
             const beforeToggleEvent = new globalThis.ToggleEvent(
@@ -152,30 +174,40 @@ Object.defineProperties(HTMLElement.prototype, {
 });
 
 // add missing Web Animations API jsdom implementation (https://github.com/jsdom/jsdom/issues/3041)
-Object.defineProperty(HTMLElement.prototype, "animate", {
-    value() {
-        const animation = {
-            playState: "running",
-            // like the real API, a reversed animation has a negative playback rate
-            playbackRate: 1,
-            finished: undefined as unknown as Promise<void>,
-            cancel(): void {
-                this.playState = "idle";
-            },
-            reverse(): void {
-                // only flips the direction - the mock resolves immediately either way
-                this.playbackRate *= -1;
-            },
-            play(): void {},
-            pause(): void {},
-        };
+polyfill(HTMLElement.prototype, {
+    animate: {
+        value() {
+            const animation = {
+                playState: "running",
+                // like the real API, a reversed animation has a negative playback rate
+                playbackRate: 1,
+                finished: undefined as unknown as Promise<void>,
+                cancel(): void {
+                    this.playState = "idle";
+                },
+                reverse(): void {
+                    // only flips the direction - the mock resolves immediately either way
+                    this.playbackRate *= -1;
+                },
+                play(): void {},
+                pause(): void {},
+            };
 
-        animation.finished = Promise.resolve().then(() => {
-            animation.playState = "finished";
-        });
+            animation.finished = Promise.resolve().then(() => {
+                animation.playState = "finished";
+            });
 
-        return animation;
+            return animation;
+        },
+        configurable: true,
+        writable: true,
     },
+});
+
+// jsdom defines window.scrollTo but only logs "Not implemented" (used by useScrollLock),
+// so it has to be replaced unconditionally
+Object.defineProperty(window, "scrollTo", {
+    value() {},
     configurable: true,
     writable: true,
 });

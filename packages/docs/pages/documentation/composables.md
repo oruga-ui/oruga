@@ -2,6 +2,10 @@
 
 Besides the main Vue plugin and the components, Oruga provides a programmatic composable `useOruga()`, which can be used to access the config as well as any registered programmatic component interfaces. A programmatic component interface will be registered when using the main plugin or the individual component plugin for a component with a programmatic interface.
 
+::: tip
+Using `useOruga()` in unit tests? See [Testing](/documentation/testing).
+:::
+
 The composable can be imported by:
 
 ```typescript
