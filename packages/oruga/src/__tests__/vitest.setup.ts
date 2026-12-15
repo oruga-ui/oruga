@@ -24,7 +24,7 @@ function polyfill(
     props: PropertyDescriptorMap & ThisType<any>,
 ): void {
     for (const [key, descriptor] of Object.entries(props)) {
-        if (key in target) continue;
+        if (typeof target[key as keyof typeof target] !== "undefined") continue;
         Object.defineProperty(target, key, descriptor);
     }
 }
