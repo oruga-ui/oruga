@@ -40,6 +40,8 @@ export type UploadProps<
     expanded?: boolean;
     /** Same as native accept */
     accept?: string;
+    /** Maximum size in bytes of each selected or dropped file (inclusive) */
+    maxFileSize?: number;
     /** Accepts drag & drop and change its style */
     dragDrop?: boolean;
     /** Replace last chosen files every time (like native file input element) */

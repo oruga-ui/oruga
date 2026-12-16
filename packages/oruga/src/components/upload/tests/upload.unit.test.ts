@@ -121,6 +121,39 @@ describe("OUpload tests", () => {
         });
     });
 
+    test("separates accepted and oversized files in a mixed picker batch", async () => {
+        const wrapper = mount(OUpload, {
+            props: { multiple: true, maxFileSize: 1 },
+        });
+        const ok = new File(["1"], "ok.txt");
+        const large = new File(["12"], "large.txt");
+        const input = wrapper.get("input");
+        Object.defineProperty(input.element, "files", { value: [ok, large] });
+        await input.trigger("change");
+        const updates = wrapper.emitted<[File[]]>("update:modelValue");
+        const rejected = wrapper.emitted<[File[]]>("file-size-rejected");
+        expect(
+            updates?.map(([files]) => files.map((f) => f.name)),
+        ).toStrictEqual([["ok.txt"]]);
+        expect(
+            rejected?.map(([files]) => files.map((f) => f.name)),
+        ).toStrictEqual([["large.txt"]]);
+    });
+
+    test("a null size limit from a template does not reject nonempty files", async () => {
+        const wrapper = mount({
+            components: { OUpload },
+            template: '<o-upload :max-file-size="null" />',
+        });
+        const upload = wrapper.getComponent(OUpload);
+        const file = new File(["1"], "receipt.pdf");
+        const input = upload.get("input");
+        Object.defineProperty(input.element, "files", { value: [file] });
+        await input.trigger("change");
+        expect(upload.emitted("update:modelValue")?.[0][0]).toBe(file);
+        expect(upload.emitted("file-size-rejected")).toBeUndefined();
+    });
+
     describe("verify events", () => {
         test("check emit focus and blur event correctly", async () => {
             const wrapper = mount(OUpload);
