@@ -40,6 +40,11 @@ const data = ref([
 ]);
 
 const holdShift = ref(false);
+
+const sorted = ref<{ field: string; direction: "asc" | "desc" }[]>([
+    { field: "gender", direction: "asc" },
+    { field: "last_name", direction: "asc" },
+]);
 </script>
 
 <template>
@@ -51,13 +56,10 @@ const holdShift = ref(false);
         </o-field>
 
         <o-table
+            v-model:sorted="sorted"
             :data="data"
             sort-multiple
-            :sort-multiple-key="holdShift ? 'shiftKey' : undefined"
-            :default-sort="[
-                ['gender', 'asc'],
-                ['last_name', 'asc'],
-            ]">
+            :sort-multiple-key="holdShift ? 'shiftKey' : undefined">
             <o-table-column field="id" label="Id" width="40" numeric sortable />
             <o-table-column field="first_name" label="First Name" sortable />
             <o-table-column field="last_name" label="Last Name" sortable />

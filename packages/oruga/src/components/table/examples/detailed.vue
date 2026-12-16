@@ -104,6 +104,10 @@ const columnsVisible = ref({
 const showDetailIcon = ref(true);
 const showCustomDetail = ref(true);
 const detailedRows = ref([data.value[0]]);
+
+const sorted = ref<{ field: string; direction: "asc" | "desc" }[]>([
+    { field: "name", direction: "asc" },
+]);
 </script>
 
 <template>
@@ -121,12 +125,12 @@ const detailedRows = ref([data.value[0]]);
         </o-field>
 
         <o-table
+            v-model:sorted="sorted"
             :data="data"
             detailed
             hoverable
             row-key="name"
             :detailed-rows="detailedRows"
-            :default-sort="['name', 'asc']"
             :custom-detail-row="showCustomDetail"
             :show-detail-icon="showDetailIcon">
             <template #caption>Product sales</template>

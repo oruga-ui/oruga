@@ -10,7 +10,6 @@ import {
     toRaw,
     triggerRef,
     shallowReadonly,
-    shallowRef,
     type MaybeRefOrGetter,
     type VNode,
 } from "vue";
@@ -48,7 +47,7 @@ import type {
     TableRow,
     TableColumnItem,
     TableColumnComponent,
-    TableSortColumn,
+    TableSort,
     TableSortState,
 } from "./types";
 import type { TableProps } from "./props";
@@ -98,7 +97,7 @@ const props = withDefaults(defineProps<TableProps<T>>(), {
     isRowCheckable: getDefaultFunction("table.isRowCheckable", () => true),
     keepChecked: () => getDefault("table.keepChecked", false),
     backendSorting: () => getDefault("table.backendSorting", false),
-    defaultSort: () => getDefault("table.defaultSort"),
+    sorted: () => [],
     defaultSortDirection: () => getDefault("table.defaultSortDirection", "asc"),
     sortMultiple: () => getDefault("table.sortMultiple", false),
     sortMultipleKey: () => getDefault("table.sortMultipleKey"),
@@ -201,10 +200,10 @@ const emits = defineEmits<{
      */
     sort: [column: TableColumn<T>, direction: "asc" | "desc", event: Event];
     /**
-     * on sorted columns change event
-     * @param value {object[]} - sorted columns with their direction, ordered by sort priority
+     * sorted prop two-way binding
+     * @param value {object[]} - updated sorted prop, ordered by sort priority
      */
-    "sort-change": [value: TableSortColumn<T>[]];
+    "update:sorted": [value: TableSort[]];
     /**
      * on filter change event
      * @param filters {object} - filter object
@@ -677,8 +676,29 @@ function filterRows(rows: TableRow<T>[]): TableRow<T>[] {
 
 // #region --- Sort Feature ---
 
-/** the sorted columns ordered by their sort priority */
-const sortedColumns = shallowRef<TableSortState<T>[]>([]);
+const tableSorted = defineModel<TableSort[]>("sorted", {
+    default: () => [],
+});
+
+/**
+ * The sorted columns ordered by their sort priority.
+ * Derived from the model, so the sorting can be set before the columns are registered.
+ */
+const sortedColumns = computed<TableSortState<T>[]>(() => {
+    const states: TableSortState<T>[] = [];
+    for (const { field, direction } of tableSorted.value) {
+        const column = findColumnByField(field);
+        if (
+            column?.sortable &&
+            !states.some(
+                (state) => state.column.identifier === column.identifier,
+            )
+        )
+            states.push({ column, isAsc: isAscDirection(direction) });
+    }
+    // without multiple sorting only the first sorted column is used
+    return props.sortMultiple ? states : states.slice(0, 1);
+});
 
 /** the column with the highest sort priority */
 const currentSortColumn = computed(() => sortedColumns.value[0]?.column);
@@ -724,49 +744,6 @@ function isMultiSortEvent(event: Event): boolean {
     if (!props.sortMultiple) return false;
     if (!props.sortMultipleKey) return true;
     return !!(event as MouseEvent | KeyboardEvent)[props.sortMultipleKey];
-}
-
-// calculate default sort on columns change and on initial load
-watch(tableColumns, setDefaultSort, { immediate: true });
-
-/** sort columns based on the default-sort prop if not already sorted */
-function setDefaultSort(): void {
-    // prevent sort when not columns or already sorted (for example async data)
-    if (!tableColumns.value.length || sortedColumns.value.length) return;
-    if (!props.defaultSort) return;
-
-    let defaultSorts: [string, ("asc" | "desc")?][];
-    if (!Array.isArray(props.defaultSort)) defaultSorts = [[props.defaultSort]];
-    else if (Array.isArray(props.defaultSort[0]))
-        defaultSorts = props.defaultSort as [string, "asc" | "desc"][];
-    else defaultSorts = [props.defaultSort as [string, "asc" | "desc"]];
-
-    // without multiple sorting only the first default sort is used
-    if (!props.sortMultiple) defaultSorts = defaultSorts.slice(0, 1);
-
-    const sortStates = defaultSorts.reduce<TableSortState<T>[]>(
-        (states, [field, direction]) => {
-            const column = findColumnByField(field);
-            if (
-                column?.sortable &&
-                !states.some(
-                    (state) => state.column.identifier === column.identifier,
-                )
-            )
-                states.push({
-                    column,
-                    isAsc: isAscDirection(
-                        direction || props.defaultSortDirection,
-                    ),
-                });
-            return states;
-        },
-        [],
-    );
-    if (!sortStates.length) return;
-
-    // the initial sort is not a change of the sorting, so don't emit `sort`
-    applySort(sortStates);
 }
 
 function findColumnByField(field: string): TableColumnItem<T> | undefined {
@@ -823,7 +800,8 @@ function sort(
     event: Event = new Event("sort"),
     multiple = false,
 ): void {
-    if (!column?.sortable) return;
+    // the sorting is defined by the column field
+    if (!column?.sortable || !column.field) return;
 
     const sortState = { column, isAsc: asc };
     let sortStates: TableSortState<T>[] = [sortState];
@@ -838,41 +816,35 @@ function sort(
 
     emits("sort", column, asc ? "asc" : "desc", event);
 
-    applySort(sortStates);
-    emitSortChange();
+    updateSorted(sortStates);
 }
 
 /** remove the column from the sorted columns */
 function unsort(column: TableColumnItem<T>): void {
-    applySort(
+    updateSorted(
         sortedColumns.value.filter(
             (state) => state.column.identifier !== column.identifier,
         ),
     );
-    emitSortChange();
 }
 
-function emitSortChange(): void {
-    emits(
-        "sort-change",
-        sortedColumns.value.map((state): TableSortColumn<T> => ({
-            column: state.column.value,
-            direction: state.isAsc ? "asc" : "desc",
-        })),
-    );
+/** update the sorted model */
+function updateSorted(sortStates: TableSortState<T>[]): void {
+    tableSorted.value = sortStates.map((state) => ({
+        field: state.column.field!,
+        direction: state.isAsc ? "asc" : "desc",
+    }));
 }
 
-/** set the sorted columns and sort the rows by them */
-function applySort(sortStates: TableSortState<T>[]): void {
-    sortedColumns.value = sortStates;
-
+// sort the rows when the sorted columns change, also by an external model change
+watch(sortedColumns, () => {
     // sort rows by mutating the array
     sortRows(tableRows.value);
 
     // Force trigger effects for the base normalized rows after making deep mutations.
     // This forces reactive dependencies to recompute.
     triggerRef(tableRows);
-}
+});
 
 // recompute table rows sorting on data prop change
 watch(
@@ -898,11 +870,8 @@ function sortRows(rows: TableRow<T>[]): TableRow<T>[] {
             if (result) return result;
         }
 
-        // with multiple sorting, ties fall back to the data order instead of a previous sorting,
-        // which also restores the data order when the last sorted column got removed
-        return props.sortMultiple || !sortedColumns.value.length
-            ? a.index - b.index
-            : 0;
+        // ties fall back to the data order, which also restores it when no column is sorted
+        return a.index - b.index;
     });
 }
 
