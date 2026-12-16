@@ -155,6 +155,26 @@ describe("OTable tests", () => {
         expect(bodyRows).toHaveLength(data.length);
     });
 
+    test("displays the values 0 and false, and leaves empty values blank", async () => {
+        const wrapper = mount(OTable, {
+            props: {
+                columns: [
+                    { label: "Stock", field: "stock", numeric: true },
+                    { label: "Active", field: "active" },
+                ],
+                data: [
+                    { stock: 0, active: false },
+                    { stock: 5, active: true },
+                    { stock: null, active: undefined },
+                ],
+            },
+        });
+        await nextTick();
+
+        const cells = wrapper.findAll("tbody td").map((td) => td.text());
+        expect(cells).toStrictEqual(["0", "false", "5", "true", "", ""]);
+    });
+
     describe("verify column props", () => {
         test("column label", async () => {
             const wrapper = mount<TableType>(OTable, {
@@ -342,6 +362,28 @@ describe("OTable tests", () => {
 
             expect(filterCells[0].find("input").exists()).toBeFalsy(); // ID column is not filterable
             expect(filterCells[1].find("input").exists()).toBeTruthy(); // Name column is filterable
+        });
+
+        test("finds rows with the value 0 when filtering", async () => {
+            const wrapper = mount(OTable, {
+                props: {
+                    columns: [
+                        { label: "Stock", field: "stock", filterable: true },
+                    ],
+                    data: [{ stock: 0 }, { stock: 5 }],
+                },
+            });
+            await nextTick();
+
+            const input = wrapper.find("thead input");
+            await input.setValue("0");
+            await input.trigger("input");
+            vi.runAllTimers(); // run debounce timer
+            await nextTick();
+
+            const bodyRows = wrapper.findAll("tbody tr");
+            expect(bodyRows).toHaveLength(1);
+            expect(bodyRows[0].text()).toBe("0");
         });
 
         test("displays filtered data when filtering", async () => {
