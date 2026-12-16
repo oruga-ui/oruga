@@ -151,6 +151,13 @@ const triggerRef = computed(() => {
 
 const _teleport = useTeleport(props.teleport);
 
+const isMobileNative = computed(
+    () =>
+        !isTrueish(props.inline) &&
+        isTrueish(props.enableMobileNative) &&
+        isMobileAgent.any(),
+);
+
 // #region --- PICKER FEATURE ---
 
 if (!props.inline) {
@@ -162,6 +169,8 @@ if (!props.inline) {
         position: popoverPosition,
         behavior: "auto",
         trigger: isActive,
+        // the native picker replaces the popover
+        disabled: isMobileNative,
         targetRef: triggerRef,
         contentRef: contentRef,
         onToggle,
@@ -179,13 +188,6 @@ if (!props.inline) {
 // #endregion --- PICKER FEATURE ---
 
 // #region --- INPUT FEATURE ---
-
-const isMobileNative = computed(
-    () =>
-        !isTrueish(props.inline) &&
-        isTrueish(props.enableMobileNative) &&
-        isMobileAgent.any(),
-);
 
 /**
  * Show input as text for placeholder,
@@ -269,6 +271,8 @@ function onBlur(event: Event): void {
 }
 
 function onNativeClick(event: Event): void {
+    if (props.readonly) return;
+
     const input = event.currentTarget as HTMLInputElement;
 
     // do nothing if client is not mobile
@@ -402,7 +406,7 @@ defineExpose({ focus: setFocus });
                 :icon-right-clickable="iconRightClickable"
                 :rounded="rounded"
                 :disabled="disabled"
-                :readonly="initialNativeType == 'text'"
+                :readonly="readonly || initialNativeType == 'text'"
                 autocomplete="off"
                 :use-html5-validation="useHtml5Validation"
                 :custom-validity="customValidity"
