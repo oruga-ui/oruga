@@ -184,6 +184,9 @@ const paginationPosition = ref<"bottom" | "top" | "both">("bottom");
 const sortIcon = ref("arrow-up");
 const sortIconSize = ref("small");
 const defaultSortDirection = ref<"asc" | "desc">("asc");
+const sorted = ref<{ field: string; direction: "asc" | "desc" }[]>([
+    { field: "user.first_name", direction: "asc" },
+]);
 const currentPage = ref(1);
 const perPage = ref(3);
 </script>
@@ -258,6 +261,7 @@ const perPage = ref(3);
 
         <o-table
             v-model:current-page="currentPage"
+            v-model:sorted="sorted"
             :data="data"
             :paginated="isPaginated"
             :per-page="perPage"
@@ -267,8 +271,7 @@ const perPage = ref(3);
             :pagination-range-after="2"
             :sort-icon="sortIcon"
             :sort-icon-size="sortIconSize"
-            :default-sort-direction="defaultSortDirection"
-            default-sort="user.first_name">
+            :default-sort-direction="defaultSortDirection">
             <template #caption>Contacts</template>
 
             <o-table-column

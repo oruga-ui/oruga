@@ -1,21 +1,26 @@
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { ref, onMounted, watch } from "vue";
 
 const data = ref([]);
 const total = ref(0);
 const loading = ref(false);
-const sortField = ref("vote_count");
-const sortOrder = ref<"asc" | "desc">("desc");
+const sorted = ref<{ field: string; direction: "asc" | "desc" }[]>([
+    { field: "vote_count", direction: "desc" },
+]);
 const page = ref(1);
 const perPage = ref(5);
 
 function loadAsyncData(): void {
+    const { field, direction } = sorted.value[0] ?? {
+        field: "popularity",
+        direction: "desc",
+    };
     const params = [
         "api_key=bb6f51bef07465653c3e553d6ab161a8",
         "language=en-US",
         "include_adult=false",
         "include_video=false",
-        `sort_by=${sortField.value}.${sortOrder.value}`,
+        `sort_by=${field}.${direction}`,
         `page=${page.value}`,
     ].join("&");
     loading.value = true;
@@ -54,14 +59,8 @@ function onPageChange(p): void {
     loadAsyncData();
 }
 
-/*
- * Handle sort event
- */
-function onSort(column, order): void {
-    sortField.value = column?.field;
-    sortOrder.value = order;
-    loadAsyncData();
-}
+// reload the data from the backend when the sorting changes
+watch(sorted, loadAsyncData);
 
 /*
  * Type style in relation to the value
@@ -85,6 +84,7 @@ onMounted(() => {
 <template>
     <section>
         <o-table
+            v-model:sorted="sorted"
             :data="data"
             :loading="loading"
             paginated
@@ -92,13 +92,11 @@ onMounted(() => {
             :total="total"
             :per-page="perPage"
             backend-sorting
-            :default-sort="[sortField, sortOrder]"
             aria-next-label="Next page"
             aria-previous-label="Previous page"
             aria-page-label="Page"
             aria-current-label="Current page"
-            @page-change="onPageChange"
-            @sort="onSort">
+            @page-change="onPageChange">
             <template #caption>Movies</template>
 
             <o-table-column
