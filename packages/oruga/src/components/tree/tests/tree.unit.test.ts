@@ -232,11 +232,11 @@ describe("OTree tests", () => {
                 props: { options, draggable: true },
             });
             await drop(wrapper, "First", "Second", 90);
-            expect(wrapper.emitted("move")?.[0][0]).toStrictEqual({
-                item: "first",
-                from: { parentValue: undefined, index: 0 },
-                to: { parentValue: undefined, index: 1 },
-            });
+            expect(wrapper.emitted("move")?.[0]).toStrictEqual([
+                "first",
+                { parentValue: undefined, index: 0 },
+                { parentValue: undefined, index: 1 },
+            ]);
         });
 
         test("emits the move when dropping inside an item", async () => {
@@ -244,11 +244,11 @@ describe("OTree tests", () => {
                 props: { options, draggable: true },
             });
             await drop(wrapper, "First", "Folder", 50);
-            expect(wrapper.emitted("move")?.[0][0]).toStrictEqual({
-                item: "first",
-                from: { parentValue: undefined, index: 0 },
-                to: { parentValue: "folder", index: 1 },
-            });
+            expect(wrapper.emitted("move")?.[0]).toStrictEqual([
+                "first",
+                { parentValue: undefined, index: 0 },
+                { parentValue: "folder", index: 1 },
+            ]);
         });
 
         test("does not emit for a move to the same position", async () => {
@@ -273,18 +273,14 @@ describe("OTree tests", () => {
 
             expect(wrapper.emitted("move")).toStrictEqual([
                 [
-                    {
-                        item: "second",
-                        from: { parentValue: undefined, index: 1 },
-                        to: { parentValue: undefined, index: 0 },
-                    },
+                    "second",
+                    { parentValue: undefined, index: 1 },
+                    { parentValue: undefined, index: 0 },
                 ],
                 [
-                    {
-                        item: "second",
-                        from: { parentValue: undefined, index: 1 },
-                        to: { parentValue: "first", index: 0 },
-                    },
+                    "second",
+                    { parentValue: undefined, index: 1 },
+                    { parentValue: "first", index: 0 },
                 ],
             ]);
         });

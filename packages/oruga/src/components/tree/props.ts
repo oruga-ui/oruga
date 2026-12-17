@@ -183,12 +183,3 @@ export type TreeMoveLocation<T> = {
     /** Item index within its parent */
     index: number;
 };
-
-export type TreeMoveEvent<T> = {
-    /** Value of the moved item */
-    item: T;
-    /** Original parent and index */
-    from: TreeMoveLocation<T>;
-    /** New parent and index */
-    to: TreeMoveLocation<T>;
-};
