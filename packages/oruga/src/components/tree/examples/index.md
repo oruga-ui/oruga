@@ -31,6 +31,9 @@ import EmptyCode from "./empty.vue?raw";
 
 import Templates from "./templates.vue";
 import TemplatesCode from "./templates.vue?raw";
+
+import Draggable from "./draggable.vue";
+import DraggableCode from "./draggable.vue?raw";
 </script>
 
 ### Base
@@ -106,6 +109,16 @@ You can use the `checkable` property to show a checkbox on the item. The checkbo
 When having too many options, consider adding a max height using the `scroll-height` property, which allows to cap the tree at a fixed `max-height`. This will render a long tree of options with a scrollbar. The component will emit a `scroll-start` or `scroll-end` event, when the top or bottom of the tree is reached.
 
 <ExampleViewer :component="Scrollable" :code="ScrollableCode" />
+
+### Draggable
+
+Set `draggable` to allow users to move items with the mouse or, on touch devices, by pressing and holding an item, within a level or into another item. Dropping on the top or bottom quarter of an item places the moved item before or after it; dropping on the middle nests it inside.
+
+Alt + arrow keys are the keyboard alternative: <kbd>Alt</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd> reorders the focused item among its siblings, <kbd>Alt</kbd> + <kbd>→</kbd> nests it into the previous sibling and <kbd>Alt</kbd> + <kbd>←</kbd> moves it out behind its parent.
+
+The component does not change your data. It emits the `move` event with the moved item and its previous and new parent and index, and you apply the move to your own data. The `to.index` refers to the list after the item has been removed from its old position.
+
+<ExampleViewer :component="Draggable" :code="DraggableCode" />
 
 ### Filterable
 

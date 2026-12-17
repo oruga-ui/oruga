@@ -107,6 +107,7 @@ const providedData = computed<TreeItemComponent<T>>(() => ({
     value: props.value as T,
     label: props.label,
     expanded: isExpanded.value,
+    disabled: isDisabled.value,
     isViable: isViable.value,
     children: childItems.value,
     hasChildren: hasChildren.value,
@@ -157,6 +158,14 @@ const isDisabled = computed(() => parent.value.disabled || props.disabled);
 
 const isFocused = computed(
     () => item.value.identifier === parent.value.focsuedItem?.identifier,
+);
+
+const isDragging = computed(
+    () => item.value.identifier === parent.value.draggedItem?.identifier,
+);
+
+const isDropTarget = computed(
+    () => item.value.identifier === parent.value.dropTarget?.identifier,
 );
 
 /** Shows if the item is selectable or not. */
@@ -240,6 +249,8 @@ const itemClasses = defineClasses(
     ["itemSelectedClass", "o-tree__item--selected", null, isSelected],
     ["itemFocusedClass", "o-tree__item--focused", null, isFocused],
     ["itemDisabledClass", "o-tree__item--disabled", null, isDisabled],
+    ["itemDraggingClass", "o-tree__item--dragging", null, isDragging],
+    ["itemDropTargetClass", "o-tree__item--drop-target", null, isDropTarget],
 );
 
 const labelClasses = defineClasses(["itemLabelClass", "o-tree__item-label"]);
@@ -269,6 +280,8 @@ const subtreeClasses = defineClasses(["subtreeClass", "o-tree__subtree"]);
         data-oruga="tree-item"
         :data-id="`tree-${item.identifier}`"
         :class="itemClasses"
+        :draggable="parent.draggable && !isDisabled ? true : undefined"
+        :data-drop-position="isDropTarget ? parent.dropPosition : undefined"
         role="treeitem"
         :tabindex="isFocused ? 0 : -1"
         :aria-selected="isSelected"

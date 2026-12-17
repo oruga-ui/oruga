@@ -37,6 +37,8 @@ export type TreeProps<T, IsMultiple extends boolean = boolean> = {
     emptyLabel?: string;
     /** Enables client-side filtering of tree items */
     filterable?: boolean;
+    /** Enables moving items by dragging */
+    draggable?: boolean;
     /** Disable client-side filtering and rely on parent logic */
     backendFiltering?: boolean;
     /** Custom filter function to determine visibility */
@@ -75,6 +77,8 @@ export type TreeClasses = Partial<{
     rootClass: ComponentClass;
     /** Class of the root element when disabled */
     disabledClass: ComponentClass;
+    /** Class of the root element when draggable */
+    draggableClass: ComponentClass;
     /** Class of the root element when selectable */
     selectableClass: ComponentClass;
     /** Class of the root element when multiple */
@@ -152,6 +156,10 @@ export type TreeItemClasses = Partial<{
     itemFocusedClass: ComponentClass;
     /** Class of the tree item root element when disabled */
     itemDisabledClass: ComponentClass;
+    /** Class of the tree item root element when being dragged */
+    itemDraggingClass: ComponentClass;
+    /** Class of the tree item root element when it is the current drop target */
+    itemDropTargetClass: ComponentClass;
     /** Class of the tree item toggle icon element */
     itemToggleIconClass: ComponentClass;
     /** Class of the tree item icon element */
