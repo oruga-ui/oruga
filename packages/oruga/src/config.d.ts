@@ -4000,6 +4000,10 @@ In addition, any CSS selector string or an actual DOM node can be used.
                  */
                 disabledClass: ClassDefinition;
                 /**
+                 * Class of the root element when draggable
+                 */
+                draggableClass: ClassDefinition;
+                /**
                  * Class of the root element when selectable
                  */
                 selectableClass: ClassDefinition;
@@ -4051,6 +4055,14 @@ In addition, any CSS selector string or an actual DOM node can be used.
                  * Class of the tree item root element when disabled
                  */
                 itemDisabledClass: ClassDefinition;
+                /**
+                 * Class of the tree item root element when being dragged
+                 */
+                itemDraggingClass: ClassDefinition;
+                /**
+                 * Class of the tree item root element when it is the current drop target
+                 */
+                itemDropTargetClass: ClassDefinition;
                 /**
                  * Class of the tree item toggle icon element
                  */

@@ -190,6 +190,129 @@ describe("OTree tests", () => {
         });
     });
 
+    describe("draggable", () => {
+        const options: TreeOptions<string> = [
+            { label: "First", value: "first" },
+            { label: "Second", value: "second" },
+            {
+                label: "Folder",
+                value: "folder",
+                options: [{ label: "Child", value: "child" }],
+            },
+        ];
+
+        async function drop(
+            wrapper: ReturnType<typeof mount>,
+            source: string,
+            target: string,
+            clientY: number,
+        ): Promise<void> {
+            const items = wrapper.findAll("[data-id]");
+            const find = (value: string): (typeof items)[number] =>
+                items.find((i) => i.text().startsWith(value))!;
+            // jsdom has no layout, so give the target a 100px height
+            find(target).element.getBoundingClientRect = (): DOMRect =>
+                ({ top: 0, height: 100 }) as DOMRect;
+            await find(source).trigger("dragstart");
+            await find(target).trigger("dragover", { clientY });
+            await find(target).trigger("drop");
+        }
+
+        test("items are only draggable when enabled", () => {
+            const on = mount(OTree, { props: { options, draggable: true } });
+            expect(on.find("[data-id]").attributes("draggable")).toBe("true");
+            const off = mount(OTree, { props: { options } });
+            expect(
+                off.find("[data-id]").attributes("draggable"),
+            ).toBeUndefined();
+        });
+
+        test("emits the move after dropping below an item", async () => {
+            const wrapper = mount(OTree, {
+                props: { options, draggable: true },
+            });
+            await drop(wrapper, "First", "Second", 90);
+            expect(wrapper.emitted("move")?.[0]).toStrictEqual([
+                "first",
+                { parentValue: undefined, index: 0 },
+                { parentValue: undefined, index: 1 },
+            ]);
+        });
+
+        test("emits the move when dropping inside an item", async () => {
+            const wrapper = mount(OTree, {
+                props: { options, draggable: true },
+            });
+            await drop(wrapper, "First", "Folder", 50);
+            expect(wrapper.emitted("move")?.[0]).toStrictEqual([
+                "first",
+                { parentValue: undefined, index: 0 },
+                { parentValue: "folder", index: 1 },
+            ]);
+        });
+
+        test("does not emit for a move to the same position", async () => {
+            const wrapper = mount(OTree, {
+                props: { options, draggable: true },
+            });
+            await drop(wrapper, "First", "Second", 10);
+            expect(wrapper.emitted("move")).toBeUndefined();
+        });
+
+        test("moves the focused item with Alt + arrow keys", async () => {
+            const wrapper = mount(OTree, {
+                props: { options, draggable: true },
+            });
+            const list = wrapper.find("ul");
+            const items = wrapper.findAll("[data-id]");
+
+            await items[0].trigger("focusin");
+            await list.trigger("keydown", { code: "ArrowDown" });
+            await list.trigger("keydown", { key: "ArrowUp", altKey: true });
+            await list.trigger("keydown", { key: "ArrowRight", altKey: true });
+
+            expect(wrapper.emitted("move")).toStrictEqual([
+                [
+                    "second",
+                    { parentValue: undefined, index: 1 },
+                    { parentValue: undefined, index: 0 },
+                ],
+                [
+                    "second",
+                    { parentValue: undefined, index: 1 },
+                    { parentValue: "first", index: 0 },
+                ],
+            ]);
+        });
+
+        test("ignores Alt + arrow keys when not draggable", async () => {
+            const wrapper = mount(OTree, { props: { options } });
+            await wrapper.findAll("[data-id]")[0].trigger("focusin");
+            await wrapper.find("ul").trigger("keydown", { code: "ArrowDown" });
+            await wrapper.find("ul").trigger("keydown", {
+                key: "ArrowUp",
+                altKey: true,
+            });
+            expect(wrapper.emitted("move")).toBeUndefined();
+        });
+
+        test("rejects dropping an item on itself", async () => {
+            const wrapper = mount(OTree, {
+                props: { options, draggable: true },
+            });
+            await drop(wrapper, "Folder", "Folder", 50);
+            expect(wrapper.emitted("move")).toBeUndefined();
+        });
+
+        test("rejects moving an item into its own subtree", async () => {
+            const wrapper = mount(OTree, {
+                props: { options, draggable: true },
+            });
+            await drop(wrapper, "Folder", "Child", 50);
+            expect(wrapper.emitted("move")).toBeUndefined();
+        });
+    });
+
     describe("verify collapsable", () => {
         test("react accordingly when tree is not collapsable", async () => {
             const wrapper = mount(OTree, {
