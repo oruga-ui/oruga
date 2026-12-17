@@ -296,6 +296,14 @@ describe("OTree tests", () => {
             expect(wrapper.emitted("move")).toBeUndefined();
         });
 
+        test("rejects dropping an item on itself", async () => {
+            const wrapper = mount(OTree, {
+                props: { options, draggable: true },
+            });
+            await drop(wrapper, "Folder", "Folder", 50);
+            expect(wrapper.emitted("move")).toBeUndefined();
+        });
+
         test("rejects moving an item into its own subtree", async () => {
             const wrapper = mount(OTree, {
                 props: { options, draggable: true },

@@ -47,6 +47,10 @@ function onMove(
 
 <template>
     <section>
-        <o-tree :options="options" @move="onMove" />
+        <o-tree
+            :options="options"
+            draggable
+            :collapsable="false"
+            @move="onMove" />
     </section>
 </template>

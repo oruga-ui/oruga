@@ -743,7 +743,10 @@ const dropTarget = ref<TreeItem<T>>();
 const dropPosition = ref<TreeDropPosition>();
 
 function getItemFromEvent(event: DragEvent): ItemLocation | undefined {
-    const element = (event.target as Element | null)?.closest("[data-id]");
+    // dragging a text selection targets the text node itself
+    const node = event.target as Node | null;
+    const origin = node instanceof Element ? node : node?.parentElement;
+    const element = origin?.closest("[data-id]");
     const id = element?.getAttribute("data-id")?.replace(/^tree-/, "");
     return id ? locate(id) : undefined;
 }
@@ -766,7 +769,8 @@ function canDrop(source: TreeItem<T>, target: TreeItem<T>): boolean {
     return (
         !props.disabled &&
         !toValue(target.data).disabled &&
-        source !== target &&
+        // compare identifiers, the items might be different reactive proxies
+        source.identifier !== target.identifier &&
         // an item cannot be moved into its own subtree
         !locate(target.identifier, source)
     );
