@@ -359,7 +359,7 @@ defineExpose({ focus: setFocus, value: vmodel });
                 <input
                     v-if="!readonly"
                     type="radio"
-                    data-oruga-input="radio"
+                    data-oruga-input="rating"
                     :class="inputClasses"
                     :name="name"
                     :value="value"
