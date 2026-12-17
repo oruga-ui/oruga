@@ -176,10 +176,3 @@ export type TreeItemClasses = Partial<{
      */
     checkboxAttrs: CheckboxProps<boolean>;
 }>;
-
-export type TreeMoveLocation<T> = {
-    /** Value of the parent item, undefined when the item is at the root */
-    parentValue?: T;
-    /** Item index within its parent */
-    index: number;
-};

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import type { TreeMoveLocation } from "@oruga-ui/oruga-next";
 
 interface Node {
     label: string;
@@ -37,8 +36,8 @@ function findNode(value: string, list = options.value): Node | undefined {
 /** The component does not change the data itself, so apply the move here. */
 function onMove(
     item: string,
-    from: TreeMoveLocation<string>,
-    to: TreeMoveLocation<string>,
+    from: { index: number; parentValue?: string },
+    to: { index: number; parentValue?: string },
 ): void {
     const node = findNode(item)!;
     getList(from.parentValue).splice(from.index, 1);
@@ -48,6 +47,6 @@ function onMove(
 
 <template>
     <section>
-        <o-tree :options="options" draggable @move="onMove" />
+        <o-tree :options="options" @move="onMove" />
     </section>
 </template>

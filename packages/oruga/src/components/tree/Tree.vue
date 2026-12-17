@@ -36,12 +36,13 @@ import {
 
 import { injectField } from "@/components/field/fieldInjection";
 
-import type { TreeProps, TreeMoveLocation } from "./props";
+import type { TreeProps } from "./props";
 import type {
     TreeComponent,
     TreeItem,
     TreeItemComponent,
     TreeDropPosition,
+    TreeMoveLocation,
 } from "./types";
 
 type ModelValue = TreeProps<T, IsMultiple>["modelValue"];
@@ -226,13 +227,13 @@ function getChildren(parent?: TreeItem<T>): TreeItem<T>[] {
     return childItems.value.filter((item) => !nested.has(item.identifier));
 }
 
-function flatChilds(item: TreeItem<T>): TreeItem<T>[] {
+function flatChildren(item: TreeItem<T>): TreeItem<T>[] {
     // find correct object of the item
     // children might not have a data attribute, the correct object does
     const current = findChild(item.identifier);
 
     if (!current) return [];
-    const descendants = current.data.children?.flatMap(flatChilds) ?? [];
+    const descendants = current.data.children?.flatMap(flatChildren) ?? [];
     return [...descendants, current];
 }
 
@@ -350,7 +351,7 @@ function selectItem(item: TreeItem<T>, selection: boolean): void {
         const items: TreeItem<T>[] = [];
         if (props.checkable) {
             // add child items to selection checkable
-            const childs = flatChilds(item);
+            const childs = flatChildren(item);
             items.push(...childs);
         } else {
             items.push(item);

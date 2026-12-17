@@ -3,6 +3,13 @@ import type { TreeItemProps } from "./props";
 
 export type TreeDropPosition = "before" | "inside" | "after";
 
+export type TreeMoveLocation<T> = {
+    /** Item index within its parent */
+    index: number;
+    /** Value of the parent item, undefined when the item is at the root */
+    parentValue?: T;
+};
+
 export type TreeComponent<T> = {
     id: string;
     disabled: boolean;
