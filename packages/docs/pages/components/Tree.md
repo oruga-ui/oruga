@@ -46,6 +46,7 @@ Use it with the [Field](/components/Field) component to access all the functiona
 | checkable         | Enable a checkbox on the item element                                               | boolean                                               | -                                                 | <code style='white-space: nowrap; padding: 0;'>false</code>                                                                                                         |
 | collapsable       | If sub tree items are shown as a accordion                                          | boolean                                               | -                                                 | <code style='white-space: nowrap; padding: 0;'>true</code>                                                                                                          |
 | disabled          | Interaction will be disabled                                                        | boolean                                               | -                                                 | <code style='white-space: nowrap; padding: 0;'>false</code>                                                                                                         |
+| draggable         | Enables moving items by dragging                                                    | boolean                                               | -                                                 | <code style='white-space: nowrap; padding: 0;'>false</code>                                                                                                         |
 | emptyLabel        | A label which is displayed when no options are visible                              | string                                                | -                                                 | <div><small>From <b>config</b>:</small></div><code style='white-space: nowrap; padding: 0;'>tree: {<br>&nbsp;&nbsp;emptyLabel: undefined<br>}</code>                |
 | filter            | Custom filter function to determine visibility                                      | ((value: unknown, filterValue: string) =&gt; boolean) | -                                                 |                                                                                                                                                                     |
 | filterDebounce    | Debounce delay for the filter input                                                 | number                                                | -                                                 | <code style='white-space: nowrap; padding: 0;'>400</code>                                                                                                           |
@@ -65,15 +66,16 @@ Use it with the [Field](/components/Field) component to access all the functiona
 
 ### Events
 
-| Event name         | Properties                                                             | Description                                      |
-| ------------------ | ---------------------------------------------------------------------- | ------------------------------------------------ |
-| update:model-value | **value** `unknown` - updated modelValue prop                          | modelValue prop two-way binding                  |
-| select             | **value** `unknown` - selected value                                   | on select event - fired before update:modelValue |
-| focus              | **event** `Event` - native event                                       | on tree focus event                              |
-| blur               | **event** `Event` - native event                                       | on tree blur event                               |
-| scroll-start       |                                                                        | scrolling inside the tree reached the start      |
-| scroll-end         |                                                                        | scrolling inside the tree reached the end        |
-| filter             | **value** `string` - filter value<br/>**event** `Event` - native event | on filter change event                           |
+| Event name         | Properties                                                                    | Description                                                                                                                               |
+| ------------------ | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| update:model-value | **value** `unknown` - updated modelValue prop                                 | modelValue prop two-way binding                                                                                                           |
+| select             | **value** `unknown` - selected value                                          | on select event - fired before update:modelValue                                                                                          |
+| focus              | **event** `Event` - native event                                              | on tree focus event                                                                                                                       |
+| blur               | **event** `Event` - native event                                              | on tree blur event                                                                                                                        |
+| scroll-start       |                                                                               | scrolling inside the tree reached the start                                                                                               |
+| scroll-end         |                                                                               | scrolling inside the tree reached the end                                                                                                 |
+| move               | **value** `TreeMoveEvent&lt;unknown&gt;` - item and its old and new locations | Emitted after an item has been dropped at a new position.<br/>The tree data is not changed by the component, apply the move to your data. |
+| filter             | **value** `string` - filter value<br/>**event** `Event` - native event        | on filter change event                                                                                                                    |
 
 ### Slots
 

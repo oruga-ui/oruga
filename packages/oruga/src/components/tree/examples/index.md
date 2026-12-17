@@ -112,10 +112,11 @@ When having too many options, consider adding a max height using the `scroll-hei
 
 ### Draggable
 
-Set `draggable` to allow users to reorder items or move them between levels.
-With the `options` prop, bind `v-model:options` to apply the updated structure.
-The `move` event reports the moved item's previous and new parent and index.
-The <kbd>Alt<kbd> + arrow keys provide a keyboard alternative: up/down reorders siblings, right nests under the previous sibling, and left moves out one level.
+Set `draggable` to allow users to move items with the mouse or, on touch devices, by pressing and holding an item, within a level or into another item. Dropping on the top or bottom quarter of an item places the moved item before or after it; dropping on the middle nests it inside.
+
+Alt + arrow keys are the keyboard alternative: <kbd>Alt</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd> reorders the focused item among its siblings, <kbd>Alt</kbd> + <kbd>→</kbd> nests it into the previous sibling and <kbd>Alt</kbd> + <kbd>←</kbd> moves it out behind its parent.
+
+The component does not change your data. It emits the `move` event with the moved item and its previous and new parent and index, and you apply the move to your own data. The `to.index` refers to the list after the item has been removed from its old position.
 
 <ExampleViewer :component="Draggable" :code="DraggableCode" />
 

@@ -1,8 +1,14 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import type { TreeMoveEvent, TreeOptions } from "@oruga-ui/oruga-next";
+import type { TreeMoveEvent } from "@oruga-ui/oruga-next";
 
-const options = ref<TreeOptions<string>>([
+interface Node {
+    label: string;
+    value: string;
+    options?: Node[];
+}
+
+const options = ref<Node[]>([
     {
         label: "Documents",
         value: "documents",
@@ -14,18 +20,30 @@ const options = ref<TreeOptions<string>>([
     { label: "Images", value: "images" },
 ]);
 
-const lastMove = ref<TreeMoveEvent<string>>();
+function getList(parentValue?: string): Node[] {
+    if (parentValue === undefined) return options.value;
+    const parent = findNode(parentValue)!;
+    return (parent.options ??= []);
+}
 
-function onMove(move: TreeMoveEvent<string>): void {
-    lastMove.value = move;
+function findNode(value: string, list = options.value): Node | undefined {
+    for (const node of list) {
+        if (node.value === value) return node;
+        const found = node.options && findNode(value, node.options);
+        if (found) return found;
+    }
+}
+
+/** The component does not change the data itself, so apply the move here. */
+function onMove({ item, from, to }: TreeMoveEvent<string>): void {
+    const node = findNode(item)!;
+    getList(from.parentValue).splice(from.index, 1);
+    getList(to.parentValue).splice(to.index, 0, node);
 }
 </script>
 
 <template>
     <section>
-        <o-tree v-model:options="options" draggable @move="onMove" />
-        <p v-if="lastMove">
-            Moved {{ lastMove.item }} to index {{ lastMove.to.index }}.
-        </p>
+        <o-tree :options="options" draggable @move="onMove" />
     </section>
 </template>

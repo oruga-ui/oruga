@@ -164,22 +164,8 @@ const isDragging = computed(
     () => item.value.identifier === parent.value.draggedItem?.identifier,
 );
 
-const isDropBefore = computed(
-    () =>
-        item.value.identifier === parent.value.dropTarget?.identifier &&
-        parent.value.dropPosition === "before",
-);
-
-const isDropInside = computed(
-    () =>
-        item.value.identifier === parent.value.dropTarget?.identifier &&
-        parent.value.dropPosition === "inside",
-);
-
-const isDropAfter = computed(
-    () =>
-        item.value.identifier === parent.value.dropTarget?.identifier &&
-        parent.value.dropPosition === "after",
+const isDropTarget = computed(
+    () => item.value.identifier === parent.value.dropTarget?.identifier,
 );
 
 /** Shows if the item is selectable or not. */
@@ -264,9 +250,7 @@ const itemClasses = defineClasses(
     ["itemFocusedClass", "o-tree__item--focused", null, isFocused],
     ["itemDisabledClass", "o-tree__item--disabled", null, isDisabled],
     ["itemDraggingClass", "o-tree__item--dragging", null, isDragging],
-    ["itemDropBeforeClass", "o-tree__item--drop-before", null, isDropBefore],
-    ["itemDropInsideClass", "o-tree__item--drop-inside", null, isDropInside],
-    ["itemDropAfterClass", "o-tree__item--drop-after", null, isDropAfter],
+    ["itemDropTargetClass", "o-tree__item--drop-target", null, isDropTarget],
 );
 
 const labelClasses = defineClasses(["itemLabelClass", "o-tree__item-label"]);
@@ -297,17 +281,7 @@ const subtreeClasses = defineClasses(["subtreeClass", "o-tree__subtree"]);
         :data-id="`tree-${item.identifier}`"
         :class="itemClasses"
         :draggable="parent.draggable && !isDisabled ? true : undefined"
-        :aria-keyshortcuts="
-            parent.draggable
-                ? 'Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight'
-                : undefined
-        "
-        :data-dragging="
-            parent.draggedItem === item ? 'true' : undefined
-        "
-        :data-drop-position="
-            parent.dropTarget === item ? parent.dropPosition : undefined
-        "
+        :data-drop-position="isDropTarget ? parent.dropPosition : undefined"
         role="treeitem"
         :tabindex="isFocused ? 0 : -1"
         :aria-selected="isSelected"

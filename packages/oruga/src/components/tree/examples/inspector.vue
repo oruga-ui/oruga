@@ -110,22 +110,13 @@ const inspectData: InspectData<
     itemDraggingClass: {
         class: "itemDraggingClass",
         subitem: "treeitem",
-        description: "Class of the tree item element while it is being dragged.",
+        description:
+            "Class of the tree item element while it is being dragged.",
     },
-    itemDropBeforeClass: {
-        class: "itemDropBeforeClass",
+    itemDropTargetClass: {
+        class: "itemDropTargetClass",
         subitem: "treeitem",
-        description: "Class of a tree item when the drop position is before it.",
-    },
-    itemDropInsideClass: {
-        class: "itemDropInsideClass",
-        subitem: "treeitem",
-        description: "Class of a tree item when the drop position is inside it.",
-    },
-    itemDropAfterClass: {
-        class: "itemDropAfterClass",
-        subitem: "treeitem",
-        description: "Class of a tree item when the drop position is after it.",
+        description: "Class of a tree item when it is the current drop target.",
     },
     itemToggleIconClass: {
         class: "itemToggleIconClass",
