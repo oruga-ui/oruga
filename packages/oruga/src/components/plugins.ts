@@ -22,6 +22,7 @@ import Popover from "./popover";
 import Programmatic from "./programmatic";
 import Progress from "./progress";
 import Radio from "./radio";
+import Rating from "./rating";
 import Select from "./select";
 import Skeleton from "./skeleton";
 import Sidebar from "./sidebar";
@@ -62,6 +63,7 @@ export {
     Programmatic,
     Progress,
     Radio,
+    Rating,
     Select,
     Skeleton,
     Sidebar,
