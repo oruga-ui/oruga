@@ -293,7 +293,7 @@ export function getPropertyValue<
     const label =
         typeof formatter === "function" ? formatter(property, obj) : property;
 
-    return String(label || "");
+    return isDefined(label) ? String(label) : "";
 }
 
 /**
