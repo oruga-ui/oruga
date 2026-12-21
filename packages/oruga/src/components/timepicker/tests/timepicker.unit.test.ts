@@ -8,6 +8,7 @@ import {
 
 import OTimepicker from "@/components/timepicker/Timepicker.vue";
 import type { TimepickerProps } from "@/components/timepicker/props";
+import OPickerInput from "@/components/utils/PickerInput.vue";
 
 // keep the native implementation, the test setup mocks it to the en-GB locale
 const { DateTimeFormat } = Intl;
@@ -23,6 +24,14 @@ describe("OTimepicker tests", () => {
         expect(wrapper.exists()).toBeTruthy();
         expect(wrapper.attributes("data-oruga")).toBe("timepicker");
         expect(wrapper.html()).toMatchSnapshot();
+    });
+
+    test("passes the teleport prop to the picker input", () => {
+        const wrapper = mount(OTimepicker, { props: { teleport: true } });
+
+        expect(wrapper.findComponent(OPickerInput).props("teleport")).toBe(
+            true,
+        );
     });
 
     test("uses the native time input on mobile", async () => {
