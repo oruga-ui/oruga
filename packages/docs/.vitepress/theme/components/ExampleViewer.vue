@@ -28,7 +28,12 @@ const props = withDefaults(
     },
 );
 
-const markdown = new MarkdownIt().use(MarkdownItHighlightjs);
+const markdown = new MarkdownIt().use(
+    // The plugin's types still use @types/markdown-it, unlike markdown-it 15.
+    MarkdownItHighlightjs as unknown as (
+        md: InstanceType<typeof MarkdownIt>,
+    ) => void,
+);
 
 const uid = Date.now().toString(36) + Math.random().toString(36).substring(2);
 

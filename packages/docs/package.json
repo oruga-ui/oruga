@@ -21,16 +21,16 @@
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "@fortawesome/vue-fontawesome": "^3.3.3",
     "@highlightjs/vue-plugin": "2.1.2",
-    "@oruga-ui/theme-bootstrap": "0.12.0",
-    "@oruga-ui/theme-bulma": "0.10.1",
+    "@oruga-ui/theme-bootstrap": "0.12.1",
+    "@oruga-ui/theme-bulma": "0.10.2",
     "@oruga-ui/theme-oruga": "0.10.0",
-    "@oruga-ui/theme-tailwind": "0.0.3",
-    "highlight.js": "11.11.1",
-    "markdown-it": "^14.3.3",
+    "@oruga-ui/theme-tailwind": "0.1.0",
+    "highlight.js": "11.13.0",
+    "markdown-it": "^15.2.0",
     "markdown-it-highlightjs": "^4.3.0"
   },
   "devDependencies": {
-    "sass": "^1.107.0",
+    "sass": "^1.109.0",
     "vitepress": "^2.0.0-alpha.17",
     "vue-docgen-cli": "4.79.0"
   }
