@@ -40,6 +40,10 @@ export function provideField(data: ProvidedField): void {
     provide($FieldKey, data);
 }
 
+function normalizeName(value: unknown): string | undefined {
+    return typeof value === "string" ? value.trim() || undefined : undefined;
+}
+
 /**
  * Merge the attributes of a parent field with the own attributes of a control.
  * An own `aria-label` replaces the `aria-labelledby` of the field, because
@@ -57,11 +61,19 @@ export function mergeFieldAttrs(
 ): Record<string, unknown> {
     const { "aria-labelledby": labelledby, ...fieldRest } = (fieldAttrs ??
         {}) as Record<string, unknown>;
-    const hasOwnName = !!attrs["aria-label"] || !!attrs["aria-labelledby"];
+    // A whitespace-only name is not a usable accessible name, so treat it
+    // as absent and let the field label apply instead of leaving the
+    // control unnamed. A usable own name still wins over the field label.
+    const ownLabel = normalizeName(attrs["aria-label"]);
+    const ownLabelledby = normalizeName(attrs["aria-labelledby"]);
+    const hasOwnName = ownLabel !== undefined || ownLabelledby !== undefined;
     return {
         ...fieldRest,
-        ...(hasOwnName ? {} : { "aria-labelledby": ownLabelId ?? labelledby }),
         ...attrs,
+        "aria-label": ownLabel,
+        "aria-labelledby":
+            ownLabelledby ??
+            (hasOwnName ? undefined : (ownLabelId ?? labelledby)),
     };
 }
 
