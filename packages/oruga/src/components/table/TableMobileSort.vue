@@ -22,7 +22,7 @@ const props = withDefaults(
         /** all table columns, the sortable ones are selectable */
         columns: TableColumnItem<T>[];
         /** placeholder of the sort select */
-        placeholder: string;
+        placeholder?: string;
         /** icon pack of the sort icon */
         iconPack?: string;
         /** icon of the sort direction button */
@@ -36,6 +36,7 @@ const props = withDefaults(
     }>(),
     {
         currentSortColumn: undefined,
+        placeholder: undefined,
         sortIcon: "arrow-up",
         sortIconSize: "small",
         iconPack: undefined,
