@@ -492,10 +492,11 @@ function parse(value: string, isNative: boolean): Date | Date[] | undefined {
 /** Parse date from string */
 function parseNative(value: string): Date | undefined {
     const s = value ? value.split("-") : [];
-    if (s.length !== 3) return undefined;
+    // a native month input returns 'YYYY-MM', without the day
+    if (s.length !== (isTypeMonth.value ? 2 : 3)) return undefined;
     const year = parseInt(s[0], 10);
     const month = parseInt(s[1]) - 1;
-    const day = parseInt(s[2]);
+    const day = isTypeMonth.value ? 1 : parseInt(s[2]);
     return new Date(year, month, day);
 }
 
@@ -635,6 +636,7 @@ defineExpose({ focus: () => pickerRef.value?.focus(), value: vmodel });
             :position="position"
             :modal="isModal"
             :inline="inline"
+            :enable-mobile-native="mobileNative"
             :open-on-focus="openOnFocus"
             :dtf="dtf"
             :placeholder="placeholder"
