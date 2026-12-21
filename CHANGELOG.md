@@ -1,3 +1,69 @@
+## [0.15.0-pre.1](https://github.com/oruga-ui/oruga/compare/v0.14.8...v0.15.0-pre.1) (2026-12-21)
+
+### ⚠ BREAKING CHANGES
+
+* All `ariaIconLeftLabel` component props got renamed to
+  `ariaIconLabel` to match the naming convention.
+* **table:** In the OTable component the `default-sort` prop, the
+  `sort-change` event and the `TableSortColumn` type got removed. Use
+  `v-model:sorted` instead. Only columns with a `field` can be sorted.
+* **usePreventScrolling:** The `blockScroll` prop on ODialog got removed.
+* **usePreventScrolling:** The `clipScroll` prop renamed to `scrollLock: "clip" |
+  "keep" | "off"` across ODialog, OModal, OSidebar, OLoading, ODropdown,
+  and OPopover components.
+* **usePreventScrolling:** the `scrollClipClass` and `scrollKeepClass`
+  per-component props got removed; use global OrugaConfig
+  `scrollClipClass`/`scrollKeepClass` instead.
+* **popover:** The behavior of the `animation` property for OPopover,
+  ODropdown and OAutocomplete have changed. It now defines a preset
+  ('zoom-out' | 'fade' | 'scale' | 'slide-up' | 'slide-down') for a Web
+  Animations API animation. Setting it to `false` still allows a fully
+  custom CSS transition via `@starting-style` CSS at-rule targeting
+  `:popover-open`.
+* **dialog:** The behavior of the `animation` property of the ODialog
+  component has changed. It now defines a preset ('zoom-out' | 'fade' | 'scale' | 'slide-up' | 'slide-down') for a Web Animations API animation.
+  Setting it to `false` still allows a fully custom CSS transition via `@starting-style` CSS at-rule targeting `dialog[open]`.
+* **tooltip:** The class props `triggerClass`, `multilineClass`,
+  `positionClass`, `arrowPositionClass` got removed from OTooltip.
+  Position-based styling is now handled via the native CSS `position-area`
+  and the `data-position` attribute set by usePopoverAPI.
+* **timepicker:** The config keys `ariaSelectSecondLabel`,
+  `ariaSelectMinuteLabel` and `ariaSelectHourLabel` of the OTimepicker component got renamed to `ariaSelectSecondsLabel`, `ariaSelectMinutesLabel` and `ariaSelectHoursLabel`.
+* **tooltip:** The default slot of OTooltip no longer wraps content in
+  a tag element. The first child element in the slot is used directly as
+  the trigger. Consumers must ensure the slot contains at least one element.
+* The prop `iconLeft` in the OBreadcrumbItem component
+  renamed to `icon` to match the naming convention.
+* The prop `iconLeft` in the OButton component renamed to
+  `icon` to match the naming convention used by all other components
+  (input, select, autocomplete, etc.).
+* **carousel:** The property `dragable` in OCarousel got renamed to
+  `draggable`.
+* **tooltip:** The props `triggerTag`, `openOnHover`, `openOnFocus`,
+  `openOnClick`, `openOnContextmenu`, `closeable`, `closeOnOutside`,
+  `closeOnEscape`, `multiline` got removed from OTooltip. Use `maxWidth`
+  instead of `multiline`. For click- or contextmenu-triggered overlays use
+  the OPopover component instead.
+
+### Features
+
+* **dialog:** use Web Animations API for transitions ([#1775](https://github.com/oruga-ui/oruga/issues/1775)) ([4d8b1fd](https://github.com/oruga-ui/oruga/commit/4d8b1fdeca502dfcc47cdcacbe9a061f53ace5ad))
+* **drawer:** add new ODrawer component ([#1778](https://github.com/oruga-ui/oruga/issues/1778)) ([e9fe44f](https://github.com/oruga-ui/oruga/commit/e9fe44f70a8f508e8feb9b26e33ed0284b83d81b))
+* improve icon API consistency ([#1755](https://github.com/oruga-ui/oruga/issues/1755)) ([b47ed5d](https://github.com/oruga-ui/oruga/commit/b47ed5da04d74931705e6b156782145100bf5556))
+* **popover:** use Web Animations API for transitions ([#1774](https://github.com/oruga-ui/oruga/issues/1774)) ([88c6a40](https://github.com/oruga-ui/oruga/commit/88c6a40fc00227d5d24d9cbe3fac31ed007ade8a)), closes [#1761](https://github.com/oruga-ui/oruga/issues/1761)
+* **progress:** add OProgress component ([#1858](https://github.com/oruga-ui/oruga/issues/1858)) ([427c028](https://github.com/oruga-ui/oruga/commit/427c028c1795cadbfa1404cee0b8ddff5581544c)), closes [#375](https://github.com/oruga-ui/oruga/issues/375)
+* **rating:** add ORating component ([#1866](https://github.com/oruga-ui/oruga/issues/1866)) ([234ea35](https://github.com/oruga-ui/oruga/commit/234ea35405f69f6cc0d78a49fde7c0de4470f645)), closes [#1727](https://github.com/oruga-ui/oruga/issues/1727)
+* **table:** add `sorted` v-model, remove `default-sort` prop and `sort-change` event ([f776ecb](https://github.com/oruga-ui/oruga/commit/f776ecb206201ad8ea412514ace27965c991a823))
+* **table:** add `sortMultiple` prop to sort by multiple columns ([#1836](https://github.com/oruga-ui/oruga/issues/1836)) ([9fec0c7](https://github.com/oruga-ui/oruga/commit/9fec0c72ac6fe0300e70c0ea56abbc59d1a8aa19)), closes [#962](https://github.com/oruga-ui/oruga/issues/962)
+* **tooltip:** rewrite OTooltip as pure hover/focus tooltip using Popover API ([#1753](https://github.com/oruga-ui/oruga/issues/1753)) ([b0e64a4](https://github.com/oruga-ui/oruga/commit/b0e64a4aabbfc4433811f1c6e69b3e180369f737))
+* **tree:** add draggable feature ([#1875](https://github.com/oruga-ui/oruga/issues/1875)) ([255546d](https://github.com/oruga-ui/oruga/commit/255546d228af1b795f0bde5e717a3f4aa20b1e72))
+* **usePreventScrolling:** redesign scroll prevention composable with stacking support ([#1752](https://github.com/oruga-ui/oruga/issues/1752)) ([2312aca](https://github.com/oruga-ui/oruga/commit/2312acaa3b53e36a42386b0f9b0cb7ef651c0c5a))
+
+### Bug Fixes
+
+* **carousel:** correct typo `dragable` to `draggable` ([#1794](https://github.com/oruga-ui/oruga/issues/1794)) ([b035b20](https://github.com/oruga-ui/oruga/commit/b035b20e875dd5b30b99573473cc9ae94b1452b3))
+* **timepicker:** read aria select label defaults from plural config keys ([#1803](https://github.com/oruga-ui/oruga/issues/1803)) ([a04a983](https://github.com/oruga-ui/oruga/commit/a04a98356944ba4e9a2e74dbdb92d9f0ad3ae10b))
+
 ## [0.14.8](https://github.com/oruga-ui/oruga/compare/v0.14.7...v0.14.8) (2026-12-21)
 
 ### Features
