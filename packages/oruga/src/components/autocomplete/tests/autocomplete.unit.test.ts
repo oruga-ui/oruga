@@ -82,6 +82,9 @@ describe("OAutocomplete tests", () => {
         ]);
 
         expect(dropdown.exists()).toBeTruthy();
+        expect(
+            wrapper.find(".o-dropdown").classes("o-dropdown--active"),
+        ).toBeFalsy();
         expect(dropdown.isVisible()).toBeFalsy();
     });
 
@@ -94,6 +97,7 @@ describe("OAutocomplete tests", () => {
                     wrapper.setProps({ modelValue });
                 },
             },
+            attachTo: document.body,
         });
         await nextTick(); // await child component rendering
 
@@ -102,6 +106,9 @@ describe("OAutocomplete tests", () => {
 
         const dropdown = wrapper.find(".o-dropdown__menu");
         expect(dropdown.exists()).toBeTruthy();
+        expect(
+            wrapper.find(".o-dropdown").classes("o-dropdown--active"),
+        ).toBeFalsy();
         expect(dropdown.isVisible()).toBeFalsy();
 
         const optionElements = wrapper.findAll('[data-oruga="dropdown-item"]');
