@@ -678,6 +678,7 @@ defineExpose({ focus: () => pickerRef.value?.focus(), value: vmodel });
             :position="position"
             :modal="isModal"
             :inline="inline"
+            :enable-mobile-native="mobileNative"
             :open-on-focus="openOnFocus"
             :dtf="dtf"
             :placeholder="placeholder"

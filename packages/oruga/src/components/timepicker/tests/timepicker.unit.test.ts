@@ -34,6 +34,26 @@ describe("OTimepicker tests", () => {
         );
     });
 
+    test("uses the native time input on mobile", async () => {
+        const userAgent = vi
+            .spyOn(window.navigator, "userAgent", "get")
+            .mockReturnValue("Android");
+        const wrapper = mount(OTimepicker, {
+            props: { modelValue: new Date(2024, 3, 10, 8, 0) },
+        });
+        userAgent.mockRestore();
+
+        const input = wrapper.find("input");
+        expect(input.attributes("type")).toBe("time");
+
+        await input.setValue("10:30");
+        await input.trigger("change");
+
+        expect(wrapper.emitted("update:modelValue")?.at(-1)).toStrictEqual([
+            new Date(2024, 3, 10, 10, 30),
+        ]);
+    });
+
     test("parses keyboard input", async () => {
         const wrapper = mount(OTimepicker);
 

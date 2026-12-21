@@ -87,6 +87,77 @@ describe("ODatepicker", () => {
         expect(input.element.value).toBe("18/04/2021");
     });
 
+    describe("native picker on mobile", () => {
+        beforeEach(() => {
+            vi.spyOn(window.navigator, "userAgent", "get").mockReturnValue(
+                "Android",
+            );
+        });
+
+        afterEach(() => {
+            vi.restoreAllMocks();
+        });
+
+        test.each([
+            ["date", "2024-04-10", new Date(2024, 3, 10)],
+            ["month", "2024-04", new Date(2024, 3, 1)],
+        ] as const)(
+            "updates the value from a native %s input",
+            async (type, value, expected) => {
+                const wrapper = mount(ODatepicker, {
+                    props: { type, mobileNative: true },
+                });
+
+                const input = wrapper.find("input");
+                expect(input.attributes("type")).toBe(type);
+
+                await input.setValue(value);
+                await input.trigger("change");
+                await nextTick();
+
+                expect(
+                    wrapper.emitted("update:modelValue")?.at(-1),
+                ).toStrictEqual([expected]);
+                expect(input.element.value).toBe(value);
+            },
+        );
+
+        test("does not open the popover", async () => {
+            vi.useFakeTimers();
+            const showPopover = vi.spyOn(HTMLElement.prototype, "showPopover");
+            const wrapper = mount(ODatepicker, {
+                props: { mobileNative: true },
+            });
+
+            await wrapper.find("input").trigger("click");
+            vi.runAllTimers();
+
+            expect(showPopover).not.toHaveBeenCalled();
+        });
+
+        test("keeps the web picker by default", () => {
+            const wrapper = mount(ODatepicker);
+            expect(wrapper.find("input").attributes("type")).toBe("text");
+        });
+
+        test("is not editable when readonly", async () => {
+            vi.useFakeTimers();
+            const wrapper = mount(ODatepicker, {
+                props: {
+                    mobileNative: true,
+                    placeholder: "Select a date",
+                    readonly: true,
+                },
+            });
+
+            const input = wrapper.find("input");
+            await input.trigger("click");
+            vi.runAllTimers();
+
+            expect(input.element.readOnly).toBe(true);
+        });
+    });
+
     test("handles invalid keyboard input", async () => {
         const wrapper = mount(ODatepicker, {
             props: { modelValue: new Date() },
