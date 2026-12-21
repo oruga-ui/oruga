@@ -47,6 +47,11 @@ polyfill(window, {
     },
 });
 
+const defaultMatchMediaDescriptor = Object.getOwnPropertyDescriptor(
+    window,
+    "matchMedia",
+);
+
 // add missing Dialog jsdom implementation (https://github.com/jsdom/jsdom/issues/3294)
 polyfill(HTMLDialogElement.prototype, {
     show: {
@@ -70,27 +75,6 @@ polyfill(HTMLDialogElement.prototype, {
         value() {
             this.open = true;
         },
-        configurable: true,
-        writable: true,
-    },
-});
-
-// jsdom does not create active pointers for synthetic pointer events.
-Object.defineProperties(HTMLElement.prototype, {
-    setPointerCapture: {
-        value() {},
-        configurable: true,
-        writable: true,
-    },
-    hasPointerCapture: {
-        value() {
-            return false;
-        },
-        configurable: true,
-        writable: true,
-    },
-    releasePointerCapture: {
-        value() {},
         configurable: true,
         writable: true,
     },
@@ -225,6 +209,37 @@ polyfill(HTMLElement.prototype, {
     },
 });
 
+// add missing PointerEvent jsdom implementation
+polyfill(globalThis, {
+    PointerEvent: {
+        configurable: true,
+        writable: true,
+        value: globalThis.MouseEvent,
+    },
+});
+
+// jsdom defines pointer capture methods but throws for synthetic pointer events,
+// so they have to be replaced unconditionally.
+Object.defineProperties(HTMLElement.prototype, {
+    setPointerCapture: {
+        configurable: true,
+        writable: true,
+        value() {},
+    },
+    hasPointerCapture: {
+        configurable: true,
+        writable: true,
+        value() {
+            return false;
+        },
+    },
+    releasePointerCapture: {
+        configurable: true,
+        writable: true,
+        value() {},
+    },
+});
+
 // jsdom defines window.scrollTo but only logs "Not implemented" (used by useScrollLock),
 // so it has to be replaced unconditionally
 Object.defineProperty(window, "scrollTo", {
@@ -239,6 +254,7 @@ config.global.plugins = [createTestingOruga()];
 beforeEach(() => {
     // Preserve original implementation
     const OriginalDateTimeFormat = Intl.DateTimeFormat;
+    const OriginalNumberFormat = Intl.NumberFormat;
 
     // Mock DateTimeFormat to enforce a consistent locale
     vi.spyOn(Intl, "DateTimeFormat").mockImplementation(
@@ -248,8 +264,21 @@ beforeEach(() => {
             });
         },
     );
+
+    // Mock NumberFormat to enforce a consistent default locale
+    vi.spyOn(Intl, "NumberFormat").mockImplementation(
+        function (locales?, options?) {
+            return new OriginalNumberFormat(locales ?? "en-US", options);
+        },
+    );
 });
 
 afterEach(() => {
     vi.restoreAllMocks();
+    if (defaultMatchMediaDescriptor)
+        Object.defineProperty(
+            window,
+            "matchMedia",
+            defaultMatchMediaDescriptor,
+        );
 });

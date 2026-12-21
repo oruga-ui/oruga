@@ -461,12 +461,18 @@ function getLimits(): { min: number; max: number } {
     const style = rootRef.value
         ? window.getComputedStyle(rootRef.value)
         : undefined;
+    const inlineMin = isHeight.value
+        ? rootRef.value?.style.minHeight
+        : rootRef.value?.style.minWidth;
+    const inlineMax = isHeight.value
+        ? rootRef.value?.style.maxHeight
+        : rootRef.value?.style.maxWidth;
     const cssMin = parseCssSize(
-        isHeight.value ? style?.minHeight : style?.minWidth,
+        inlineMin || (isHeight.value ? style?.minHeight : style?.minWidth),
         viewport,
     );
     const cssMax = parseCssSize(
-        isHeight.value ? style?.maxHeight : style?.maxWidth,
+        inlineMax || (isHeight.value ? style?.maxHeight : style?.maxWidth),
         viewport,
     );
 
