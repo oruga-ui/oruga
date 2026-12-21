@@ -649,11 +649,6 @@ describe("ODrawer tests", () => {
          * @returns a function to restore the previous `matchMedia`
          */
         function mockReducedMotion(): () => void {
-            // the descriptor is restored, as reading the method would be an unbound method reference
-            const descriptor = Object.getOwnPropertyDescriptor(
-                window,
-                "matchMedia",
-            );
             window.matchMedia = vi.fn(
                 (query: string) =>
                     ({
@@ -664,8 +659,15 @@ describe("ODrawer tests", () => {
                     }) as unknown as MediaQueryList,
             );
             return () => {
-                if (descriptor)
-                    Object.defineProperty(window, "matchMedia", descriptor);
+                window.matchMedia = vi.fn(
+                    (query: string) =>
+                        ({
+                            matches: false,
+                            media: query,
+                            addEventListener: vi.fn(),
+                            removeEventListener: vi.fn(),
+                        }) as unknown as MediaQueryList,
+                );
             };
         }
 
