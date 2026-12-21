@@ -235,5 +235,43 @@ describe("OField tests", () => {
                 "other-id",
             );
         });
+
+        test("whitespace aria-label falls back to the field label", () => {
+            const wrapper = mount(OField, {
+                props: { label: "Name" },
+                slots: { default: h(OInput, { "aria-label": "   " }) },
+            });
+            const label = wrapper.find("label");
+            const input = wrapper.find("input");
+            expect(input.attributes("aria-label")).toBeUndefined();
+            expect(input.attributes("aria-labelledby")).toBe(
+                label.attributes("id"),
+            );
+        });
+
+        test("whitespace aria-labelledby uses the field label", () => {
+            const wrapper = mount(OField, {
+                props: { label: "Name" },
+                slots: { default: h(OInput, { "aria-labelledby": "   " }) },
+            });
+            const label = wrapper.find("label");
+            const input = wrapper.find("input");
+            expect(input.attributes("aria-label")).toBeUndefined();
+            expect(input.attributes("aria-labelledby")).toBe(
+                label.attributes("id"),
+            );
+        });
+
+        test("padded aria-label is trimmed", () => {
+            const wrapper = mount(OField, {
+                props: { label: "Name" },
+                slots: {
+                    default: h(OInput, { "aria-label": "  First name  " }),
+                },
+            });
+            const input = wrapper.find("input");
+            expect(input.attributes("aria-label")).toBe("First name");
+            expect(input.attributes("aria-labelledby")).toBeUndefined();
+        });
     });
 });
