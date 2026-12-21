@@ -54,6 +54,27 @@ Object.defineProperties(HTMLDialogElement.prototype, {
     },
 });
 
+// jsdom does not create active pointers for synthetic pointer events.
+Object.defineProperties(HTMLElement.prototype, {
+    setPointerCapture: {
+        value() {},
+        configurable: true,
+        writable: true,
+    },
+    hasPointerCapture: {
+        value() {
+            return false;
+        },
+        configurable: true,
+        writable: true,
+    },
+    releasePointerCapture: {
+        value() {},
+        configurable: true,
+        writable: true,
+    },
+});
+
 class MockToggleEvent extends Event {
     oldState?: string;
     newState?: string;

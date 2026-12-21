@@ -6,7 +6,7 @@ exports[`ODialog test > alert case 1`] = `
     <dialog data-oruga="dialog" class="o-dialog o-dialog--active" role="alertdialog" closedby="closerequest" open="">
       <!-- Backdrop -->
       <div class="o-dialog__backdrop"></div>
-      <div class="o-dialog__content" style="max-width: 80vw; max-height: 80vh;">
+      <div class="o-dialog__content" style="max-size: 80vw 80vh;">
         <!-- Header -->
         <!--v-if-->
         <!-- Body -->
@@ -28,7 +28,7 @@ exports[`ODialog test > modal case 1`] = `
     <dialog data-oruga="dialog" class="o-dialog o-dialog--active" role="dialog" closedby="any" open="">
       <!-- Backdrop -->
       <div class="o-dialog__backdrop"></div>
-      <div class="o-dialog__content" style="max-width: 80vw; max-height: 80vh;">
+      <div class="o-dialog__content" style="max-size: 80vw 80vh;">
         <!-- Header -->
         <!--v-if-->
         <!-- Body -->
@@ -50,7 +50,7 @@ exports[`ODialog test > render correctly 1`] = `
     <dialog data-oruga="dialog" class="o-dialog o-dialog--active" role="dialog" closedby="closerequest" aria-labelledby="v-0" open="">
       <!-- Backdrop -->
       <!--v-if-->
-      <div class="o-dialog__content" style="max-width: 80vw; max-height: 80vh;">
+      <div class="o-dialog__content" style="max-size: 80vw 80vh;">
         <!-- Header -->
         <header class="o-dialog__header">
           <h1 id="v-0" class="o-dialog__header-title">Adcanced Title</h1>
