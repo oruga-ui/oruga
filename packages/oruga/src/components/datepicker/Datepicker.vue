@@ -650,6 +650,7 @@ defineExpose({ focus: () => pickerRef.value?.focus(), value: vmodel });
             :rounded="rounded"
             :disabled="disabled"
             :readonly="readonly"
+            :teleport="teleport"
             :use-html5-validation="useHtml5Validation"
             :custom-validity="customValidity"
             :input-class="inputClasses"

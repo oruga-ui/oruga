@@ -3,6 +3,7 @@ import { mount, enableAutoUnmount } from "@vue/test-utils";
 import { nextTick } from "vue";
 
 import ODatepicker from "@/components/datepicker/Datepicker.vue";
+import OPickerInput from "@/components/utils/PickerInput.vue";
 
 describe("ODatepicker", () => {
     enableAutoUnmount(afterEach);
@@ -26,6 +27,14 @@ describe("ODatepicker", () => {
         expect(wrapper.exists()).toBeTruthy();
         expect(wrapper.attributes("data-oruga")).toBe("datepicker");
         expect(wrapper.html()).toMatchSnapshot();
+    });
+
+    test("passes the teleport prop to the picker input", () => {
+        const wrapper = mount(ODatepicker, { props: { teleport: true } });
+
+        expect(wrapper.findComponent(OPickerInput).props("teleport")).toBe(
+            true,
+        );
     });
 
     test("does not commit pending input when disabled while open", async () => {
