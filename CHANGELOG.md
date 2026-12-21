@@ -1,3 +1,16 @@
+## [0.14.8](https://github.com/oruga-ui/oruga/compare/v0.14.7...v0.14.8) (2026-12-21)
+
+### Features
+
+* **upload:** support a per-file size limit ([#1869](https://github.com/oruga-ui/oruga/issues/1869)) ([4dc0efd](https://github.com/oruga-ui/oruga/commit/4dc0efd0ee652bec1ea8c2f22537b71d4538c003)), closes [#1868](https://github.com/oruga-ui/oruga/issues/1868)
+
+### Bug Fixes
+
+* **datepicker,timepicker:** use the `teleport` prop again ([#1880](https://github.com/oruga-ui/oruga/issues/1880)) ([c673156](https://github.com/oruga-ui/oruga/commit/c673156f7925c1614d18fa63123680561c280626))
+* **datepicker,timepicker:** use the native picker on mobile again ([#1879](https://github.com/oruga-ui/oruga/issues/1879)) ([bd3ccb9](https://github.com/oruga-ui/oruga/commit/bd3ccb91a24e0f05777e991befdbaa8219e3e234))
+* **input,autocomplete,tree:** read config defaults from the own component config ([#1867](https://github.com/oruga-ui/oruga/issues/1867)) ([025f07a](https://github.com/oruga-ui/oruga/commit/025f07a1f5e65d14fe0a5d1c414bc1e62cc06919))
+* **table:** display the values 0 and false in cells ([#1878](https://github.com/oruga-ui/oruga/issues/1878)) ([0643cd7](https://github.com/oruga-ui/oruga/commit/0643cd7e21d6c3519c0c3186fe51f5d9c1e7f751))
+
 ## [0.14.7](https://github.com/oruga-ui/oruga/compare/v0.14.6...v0.14.7) (2026-12-04)
 
 ### Features
