@@ -952,6 +952,35 @@ describe("OTable tests", () => {
                 expect(tds[1].text()).toBe(sortedData[idx].name);
             }
         });
+
+        test("keeps the sorting when rows are added or removed in place", async () => {
+            const rows = ref([
+                { id: 1, name: "Clown" },
+                { id: 2, name: "Apfel" },
+                { id: 3, name: "Dach" },
+            ]);
+
+            const wrapper = mount(OTable, {
+                props: {
+                    columns: [{ label: "Name", field: "name", sortable: true }],
+                    data: rows.value,
+                },
+            });
+            await nextTick(); // await column rendered
+            await wrapper.find("thead th").trigger("click");
+
+            const names = (): string[] =>
+                wrapper.findAll("tbody tr").map((tr) => tr.text());
+            expect(names()).toStrictEqual(["Apfel", "Clown", "Dach"]);
+
+            rows.value.push({ id: 4, name: "Ball" });
+            await nextTick();
+            expect(names()).toStrictEqual(["Apfel", "Ball", "Clown", "Dach"]);
+
+            rows.value.splice(2, 1);
+            await nextTick();
+            expect(names()).toStrictEqual(["Apfel", "Ball", "Clown"]);
+        });
     });
 
     describe("verify checkable", () => {
