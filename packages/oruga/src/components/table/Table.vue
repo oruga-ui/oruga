@@ -751,14 +751,11 @@ function applySort(column: TableColumnItem<T>): void {
     triggerRef(tableRows);
 }
 
-// recompute table rows sorting on data prop change
-watch(
-    () => props.data,
-    () => {
-        if (currentSortColumn.value)
-            sortRows(tableRows.value, currentSortColumn.value);
-    },
-);
+// recompute table rows sorting on row data change
+watch(tableRows, () => {
+    if (currentSortColumn.value)
+        sortRows(tableRows.value, currentSortColumn.value);
+});
 
 /** sort rows by mutating the given array */
 function sortRows(rows: TableRow<T>[], column: TableColumn<T>): TableRow<T>[] {
