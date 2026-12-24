@@ -341,6 +341,49 @@ describe("ODatepicker", () => {
         expect(selectedCells.length).toBe(2);
     });
 
+    test("selects and deselects months with multiple prop when no value is set", async () => {
+        const wrapper = mount(ODatepicker, {
+            props: {
+                type: "month",
+                multiple: true,
+                focusedDate: new Date(2024, 0, 1),
+            },
+        });
+        const cells = wrapper.findAll(".o-datepicker__month__cell");
+        const selectedMonths = (): string[] =>
+            cells
+                .filter((c) => c.classes("o-datepicker__month__cell--selected"))
+                .map((c) => c.text());
+
+        await cells[2].trigger("click");
+        await cells[4].trigger("click");
+        expect(selectedMonths()).toStrictEqual(["March", "May"]);
+
+        await cells[2].trigger("click");
+        expect(selectedMonths()).toStrictEqual(["May"]);
+
+        expect(wrapper.emitted("update:modelValue")).toStrictEqual([
+            [[new Date(2024, 2, 1)]],
+            [[new Date(2024, 2, 1), new Date(2024, 4, 1)]],
+            [[new Date(2024, 4, 1)]],
+        ]);
+    });
+
+    test("emits a new array when a month is added with multiple prop", async () => {
+        const modelValue = [new Date(2024, 0, 1)];
+        const wrapper = mount(ODatepicker, {
+            props: { type: "month", multiple: true, modelValue },
+        });
+
+        await wrapper.findAll(".o-datepicker__month__cell")[2].trigger("click");
+
+        expect(wrapper.emitted("update:modelValue")).toStrictEqual([
+            [[new Date(2024, 0, 1), new Date(2024, 2, 1)]],
+        ]);
+        // the array of the parent must stay untouched
+        expect(modelValue).toStrictEqual([new Date(2024, 0, 1)]);
+    });
+
     test("react accordingly when an date is selected with range prop", async () => {
         const wrapper = mount(ODatepicker, {
             props: { modelValue: [], range: true },

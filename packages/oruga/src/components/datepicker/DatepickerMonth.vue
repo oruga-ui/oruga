@@ -271,9 +271,9 @@ const multipleSelectedDates = computed(() =>
 );
 
 function handleSelectMultipleDates(date: Date): void {
-    if (!Array.isArray(props.modelValue)) return;
-    let multipleSelectedDates = props.modelValue;
-
+    let multipleSelectedDates = Array.isArray(props.modelValue)
+        ? props.modelValue
+        : [];
     const multipleSelect = multipleSelectedDates.filter(
         (selectedDate) =>
             selectedDate.getDate() === date.getDate() &&
@@ -288,7 +288,7 @@ function handleSelectMultipleDates(date: Date): void {
                 selectedDate.getMonth() !== date.getMonth(),
         );
     } else {
-        multipleSelectedDates.push(date);
+        multipleSelectedDates = [...multipleSelectedDates, date];
     }
     emits("update:model-value", multipleSelectedDates);
 }
