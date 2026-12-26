@@ -187,7 +187,7 @@ watch(vmodel, () => {
 const hoursSelected = ref<number>();
 const minutesSelected = ref<number>();
 const secondsSelected = ref<number>();
-const meridienSelected = ref<string>();
+const meridienSelected = ref<string>(amString.value);
 
 /** Update internal value. */
 watch(
@@ -203,11 +203,13 @@ watch(
             meridienSelected.value =
                 value.getHours() >= 12 ? pmString.value : amString.value;
         } else {
+            // keep the meridiem if the time was cleared by changing the meridiem
+            if (isDefined(hoursSelected.value))
+                meridienSelected.value = amString.value;
             // reset internal state
             hoursSelected.value = undefined;
             minutesSelected.value = undefined;
             secondsSelected.value = undefined;
-            meridienSelected.value = amString.value;
         }
     },
     { immediate: true },
@@ -545,6 +547,13 @@ function parseNative(date: string): Date | undefined {
 
 // #region --- Event Handler ---
 
+/** Hour to use as long as no hour is selected. */
+function getDefaultHour(): number {
+    return !isHourFormat24.value && meridienSelected.value === pmString.value
+        ? 12
+        : 0;
+}
+
 function onMeridienChange(value: string): void {
     if (isDefined(hoursSelected.value) && props.resetOnMeridianChange) {
         hoursSelected.value = undefined;
@@ -555,8 +564,12 @@ function onMeridienChange(value: string): void {
         if (value === pmString.value) hoursSelected.value += 12;
         else if (value === amString.value) hoursSelected.value -= 12;
     }
+
+    // there is no time to update until an hour is selected
+    if (!isDefined(hoursSelected.value)) return;
+
     updateDateSelected(
-        hoursSelected.value || 0,
+        hoursSelected.value,
         minutesSelected.value || 0,
         props.enableSeconds ? secondsSelected.value || 0 : 0,
         value,
@@ -582,7 +595,7 @@ function onMinutesChange(value: string): void {
         secondsSelected.value = props.defaultSeconds;
 
     updateDateSelected(
-        hoursSelected.value || 0,
+        hoursSelected.value ?? getDefaultHour(),
         parseInt(value, 10),
         props.enableSeconds ? secondsSelected.value || 0 : 0,
         meridienSelected.value,
@@ -591,7 +604,7 @@ function onMinutesChange(value: string): void {
 
 function onSecondsChange(value: string): void {
     updateDateSelected(
-        hoursSelected.value || 0,
+        hoursSelected.value ?? getDefaultHour(),
         minutesSelected.value || 0,
         parseInt(value, 10),
         meridienSelected.value,

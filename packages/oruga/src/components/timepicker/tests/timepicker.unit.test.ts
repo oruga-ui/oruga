@@ -5,6 +5,7 @@ import {
     type DOMWrapper,
     type VueWrapper,
 } from "@vue/test-utils";
+import { nextTick } from "vue";
 
 import OTimepicker from "@/components/timepicker/Timepicker.vue";
 import type { TimepickerProps } from "@/components/timepicker/props";
@@ -295,6 +296,80 @@ describe("OTimepicker tests", () => {
                 props: { hourFormat: "12", minTime: time(13) },
             });
             expect(enabledMeridiems(afternoon)).toStrictEqual(["pm"]);
+        });
+    });
+
+    describe("meridiem selection", () => {
+        const time = (hours: number): Date => new Date(2024, 3, 10, hours);
+
+        // the meridiem select comes last, the en-GB test locale calls the periods "am" and "pm"
+        const meridiemSelect = (
+            wrapper: VueWrapper,
+        ): DOMWrapper<HTMLSelectElement> => wrapper.findAll("select").at(-1)!;
+
+        function mountPicker(props: TimepickerProps): VueWrapper {
+            const wrapper: VueWrapper = mount(OTimepicker, {
+                props: {
+                    hourFormat: "12",
+                    "onUpdate:modelValue": (modelValue) =>
+                        wrapper.setProps({ modelValue }),
+                    ...props,
+                },
+            });
+            return wrapper;
+        }
+
+        test("keeps the selected meridiem when no time is set", async () => {
+            const wrapper = mountPicker({});
+
+            await meridiemSelect(wrapper).setValue("pm");
+            await nextTick();
+
+            expect(meridiemSelect(wrapper).element.value).toBe("pm");
+            expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+
+            // the first hour option is "1", which is 13 in the afternoon
+            await wrapper.find("select").setValue(13);
+            const value = wrapper.emitted("update:modelValue")?.at(-1)?.[0];
+            expect((value as Date).getHours()).toBe(13);
+            expect(meridiemSelect(wrapper).element.value).toBe("pm");
+        });
+
+        test("uses the selected meridiem when the minutes are set before the hour", async () => {
+            const wrapper = mountPicker({});
+
+            await meridiemSelect(wrapper).setValue("pm");
+            await wrapper.findAll("select")[1].setValue(30);
+
+            const value = wrapper.emitted("update:modelValue")?.at(-1)?.[0];
+            expect((value as Date).getHours()).toBe(12);
+            expect((value as Date).getMinutes()).toBe(30);
+            expect(meridiemSelect(wrapper).element.value).toBe("pm");
+        });
+
+        test("switches the meridiem of the current time", async () => {
+            const wrapper = mountPicker({ modelValue: time(9) });
+
+            await meridiemSelect(wrapper).setValue("pm");
+
+            expect(wrapper.emitted("update:modelValue")).toStrictEqual([
+                [time(21)],
+            ]);
+        });
+
+        test("clears the time but keeps the meridiem with resetOnMeridianChange", async () => {
+            const wrapper = mountPicker({
+                modelValue: time(9),
+                resetOnMeridianChange: true,
+            });
+
+            await meridiemSelect(wrapper).setValue("pm");
+            await nextTick();
+
+            expect(wrapper.emitted("update:modelValue")).toStrictEqual([
+                [undefined],
+            ]);
+            expect(meridiemSelect(wrapper).element.value).toBe("pm");
         });
     });
 
