@@ -194,7 +194,8 @@ function setPosition(percent: number | undefined): void {
     const steps = Math.round(percent / stepLength);
     let value =
         ((steps * stepLength) / 100) * (max.value - min.value) + min.value;
-    value = parseFloat(value.toFixed(precision.value));
+    // the last step can end beyond the maximum, e.g. with min 1, max 100 and step 10
+    value = Math.min(parseFloat(value.toFixed(precision.value)), max.value);
     emits("update:model-value", value);
 
     if (!dragging.value && value !== oldValue.value) oldValue.value = value;

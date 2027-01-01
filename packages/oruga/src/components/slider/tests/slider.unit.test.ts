@@ -66,6 +66,19 @@ describe("OSlider tests", () => {
         expect(wrapper.emitted("change")?.[0]?.[0]).toBeGreaterThan(30);
     });
 
+    test("does not go above max when the last step ends beyond it", async () => {
+        const wrapper = mount(OSlider, {
+            props: { modelValue: 91, min: 1, max: 100, step: 10 },
+        });
+
+        await wrapper.find('[role="slider"]').trigger("keydown.right");
+
+        expect(wrapper.emitted("change")).toStrictEqual([[100]]);
+        expect(wrapper.emitted("update:model-value")?.at(-1)).toStrictEqual([
+            100,
+        ]);
+    });
+
     describe("accessible names", () => {
         const field = (slider: ReturnType<typeof h>) =>
             mount(OField, {
