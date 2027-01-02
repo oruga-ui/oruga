@@ -183,7 +183,7 @@ defineSlots<{
     option?(props: { option: OptionItem<DropdownItemProps<T>> }): void;
 }>();
 
-const triggerRef = useTemplateRef<HTMLElement>("triggerElement");
+const triggerRef = useTemplateRef<HTMLElement | Component>("triggerElement");
 const menuRef = useTemplateRef<HTMLElement | Component>("menuElement");
 
 // inject parent field component if used inside one
@@ -235,6 +235,7 @@ const {
     targetRef: triggerRef,
     contentRef: menuRef,
     onToggle: onPopoverToggle,
+    onBeforeToggle: onPopoverBeforeToggle,
 });
 
 const contentStyle = computed(() => ({
@@ -389,8 +390,9 @@ function onTriggerContextMenu(event: Event): void {
     openPopover();
 }
 
-function onTriggerFocus(): void {
-    if (!props.openOnFocus) return;
+function onTriggerFocus(event: Event): void {
+    triggerFocusElement = event.target as HTMLElement;
+    if (!props.openOnFocus || isFocusReturning) return;
     openPopover();
 }
 
@@ -404,6 +406,21 @@ function onTriggerHoverLeave(): void {
     if (isMobileNative) return;
     if (!props.openOnHover) return;
     closePopover();
+}
+
+/** Close the hoverable dropdown if the focus leaves it. */
+function onFocusOut(event: FocusEvent): void {
+    const target = event.relatedTarget as Node | null;
+    // moving the focus between the trigger and the menu does not leave the dropdown
+    if (unrefElement(triggerRef)?.contains(target)) return;
+    if (unrefElement(menuRef)?.contains(target)) return;
+    onTriggerHoverLeave();
+}
+
+function onPopoverBeforeToggle(event: ToggleEvent): void {
+    // return the focus before the menu gets hidden, otherwise it would be lost
+    if (event.newState !== "open" && !props.selectable && isMenuFocused())
+        focusTrigger();
 }
 
 function onPopoverToggle(event: ToggleEvent): void {
@@ -476,7 +493,11 @@ function selectItem(item: DropdownChildItem<T>): void {
         }
     }
 
-    triggerRef.value?.focus();
+    // a menu which stays open keeps the focus, so the arrow keys go on from here
+    if (props.keepOpen && !props.selectable && isMenuFocused())
+        unrefElement(menuRef)?.focus({ preventScroll: true });
+    else unrefElement(triggerRef)?.focus();
+
     if (props.keepOpen) return;
     closePopover();
 }
@@ -486,6 +507,42 @@ function selectItem(item: DropdownChildItem<T>): void {
 // #region --- Focus Feature ---
 
 const focusedItem = ref<DropdownChildItem<T>>();
+
+const focusedItemId = computed(() =>
+    focusedItem.value
+        ? `${props.menuId}-${focusedItem.value.identifier}`
+        : undefined,
+);
+
+/** the element inside the trigger which was focused last */
+let triggerFocusElement: HTMLElement | undefined;
+let isFocusReturning = false;
+
+/** Check if the focus is on the menu or inside of it. */
+function isMenuFocused(): boolean {
+    return !!unrefElement(menuRef)?.matches(":focus, :focus-within");
+}
+
+/**
+ * Move the focus from the trigger to the menu, which refers to the active item.
+ * The trigger can not do this, because `aria-activedescendant` is not supported on a button.
+ * A selectable dropdown and a text field keep the focus.
+ */
+function focusMenu(): void {
+    if (props.selectable) return;
+    const trigger = unrefElement(triggerRef);
+    if (!trigger?.matches(":focus, :focus-within")) return;
+    if (triggerFocusElement?.matches("input, textarea")) return;
+    unrefElement(menuRef)?.focus({ preventScroll: true });
+}
+
+/** Return the focus to the trigger without opening the dropdown again. */
+function focusTrigger(): void {
+    isFocusReturning = true;
+    const trigger = triggerFocusElement ?? unrefElement(triggerRef);
+    trigger?.focus({ preventScroll: true });
+    isFocusReturning = false;
+}
 
 /** Hover listener from DropdownItem. */
 function focusItem(value: DropdownChildItem<T>): void {
@@ -510,6 +567,7 @@ function setFocus(item: DropdownChildItem<T>): void {
 
     // set item as focused
     focusedItem.value = item;
+    if (isActive.value) focusMenu();
 
     // scroll item into view
     scrollElementInView(menuRef, item.el);
@@ -624,7 +682,7 @@ defineExpose({
         data-oruga="dropdown"
         :class="rootClasses"
         @pointerleave="onTriggerHoverLeave"
-        @focusout="onTriggerHoverLeave">
+        @focusout="onFocusOut">
         <component
             :is="triggerTag"
             ref="triggerElement"
@@ -635,9 +693,7 @@ defineExpose({
             :disabled="disabled || undefined"
             :aria-haspopup="selectable ? 'listbox' : 'menu'"
             :aria-expanded="selectable ? isActive : undefined"
-            :aria-activedescendant="
-                focusedItem ? `${menuId}-${focusedItem.identifier}` : undefined
-            "
+            :aria-activedescendant="selectable ? focusedItemId : undefined"
             :aria-disabled="disabled"
             :aria-labelledby="selectable ? labelId : undefined"
             :aria-label="selectable ? ariaLabel : undefined"
@@ -677,11 +733,22 @@ defineExpose({
                     :aria-labelledby="labelId"
                     :aria-label="ariaLabel"
                     :aria-hidden="!selectable ? disabled : undefined"
+                    :aria-activedescendant="
+                        !selectable ? focusedItemId : undefined
+                    "
                     :aria-multiselectable="
                         selectable ? isTrueish(multiple) : undefined
                     "
                     popover
-                    @pointerleave="onMenuHoverLeave">
+                    @pointerleave="onMenuHoverLeave"
+                    @keydown.tab.self="onEscape"
+                    @keydown.escape.self="onEscape"
+                    @keydown.enter.self.prevent="onEnter"
+                    @keydown.space.self.prevent="onEnter"
+                    @keydown.up.self.prevent="onUpPressed"
+                    @keydown.down.self.prevent="onDownPressed"
+                    @keydown.home.self="onHomePressed"
+                    @keydown.end.self="onEndPressed">
                     <slot name="before" :toggle="togglePopover" />
 
                     <slot :toggle="togglePopover">
