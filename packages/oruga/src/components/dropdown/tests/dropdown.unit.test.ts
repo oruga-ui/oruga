@@ -6,6 +6,7 @@ import { setTimeout } from "timers/promises";
 import type { OptionsProp } from "@/composables";
 import type { DropdownItemProps, DropdownOptions } from "../props";
 
+import OButton from "@/components/button/Button.vue";
 import ODropdown from "@/components/dropdown/Dropdown.vue";
 import ODropdownItem from "@/components/dropdown/DropdownItem.vue";
 
@@ -993,6 +994,156 @@ describe("ODropdown tests", () => {
 
                 expect(el.text()).toBe(optionLabel);
             });
+        });
+    });
+
+    describe("menu keyboard focus", () => {
+        const mountMenu = async (
+            attrs = "",
+            trigger = "<button>Open</button>",
+        ) => {
+            const wrapper = mount(
+                {
+                    components: { ODropdown, ODropdownItem },
+                    template: `<o-dropdown ${attrs}>
+                        <template #trigger>${trigger}</template>
+                        <o-dropdown-item label="One" />
+                        <o-dropdown-item label="Two" disabled />
+                        <o-dropdown-item label="Three" />
+                    </o-dropdown>`,
+                },
+                { attachTo: document.body },
+            );
+            await setTimeout();
+
+            const target = wrapper.find<HTMLElement>("button, input");
+            target.element.focus();
+            await wrapper.find(".o-dropdown__trigger").trigger("click");
+            await setTimeout();
+
+            const press = async (key: string) => {
+                const event = new KeyboardEvent("keydown", {
+                    key,
+                    bubbles: true,
+                    cancelable: true,
+                });
+                document.activeElement!.dispatchEvent(event);
+                await setTimeout();
+                return event;
+            };
+            // the item which the focused element announces as active
+            const announced = () => {
+                const id = document.activeElement!.getAttribute(
+                    "aria-activedescendant",
+                );
+                return id && document.getElementById(id)?.textContent?.trim();
+            };
+
+            const dropdown = wrapper.findComponent(ODropdown);
+            return { target, press, announced, dropdown };
+        };
+
+        test("the focused element announces the active item", async () => {
+            const { press, announced } = await mountMenu();
+
+            await press("ArrowDown");
+            expect(document.activeElement!.role).toBe("menu");
+            expect(announced()).toBe("One");
+
+            await press("ArrowDown");
+            expect(announced()).toBe("Three");
+
+            await press("Home");
+            expect(announced()).toBe("One");
+
+            await press("End");
+            expect(announced()).toBe("Three");
+        });
+
+        test("works with a component as trigger tag", async () => {
+            const wrapper = mount(ODropdown, {
+                props: { options, label: "Open", triggerTag: OButton },
+                attachTo: document.body,
+            });
+            await setTimeout();
+            const button = wrapper.find("button");
+            button.element.focus();
+            await button.trigger("click");
+            await setTimeout();
+
+            await button.trigger("keydown", { key: "ArrowDown" });
+            const menu = wrapper.find("[role='menu']");
+            expect(document.activeElement).toBe(menu.element);
+
+            await menu.trigger("keydown", { key: "Enter" });
+            expect(wrapper.emitted("select")).toStrictEqual([[1]]);
+            expect(wrapper.emitted("close")).toHaveLength(1);
+            expect(document.activeElement).toBe(button.element);
+        });
+
+        test("keepFirst moves the focus into the menu on open", async () => {
+            const { announced } = await mountMenu("keep-first");
+
+            expect(announced()).toBe("One");
+        });
+
+        // the browser would click the trigger and reopen if Enter is not prevented
+        test.each([
+            ["Escape", false],
+            ["Tab", false],
+            ["Enter", true],
+            [" ", true],
+        ])(
+            "returns the focus to the trigger on key '%s'",
+            async (key, prevented) => {
+                const { target, press, dropdown } = await mountMenu();
+                await press("ArrowDown");
+                const event = await press(key);
+
+                expect(document.activeElement).toBe(target.element);
+                expect(dropdown.emitted("close")).toHaveLength(1);
+                expect(event.defaultPrevented).toBe(prevented);
+            },
+        );
+
+        test("stays open with openOnHover and does not reopen with openOnFocus", async () => {
+            const { press, announced, dropdown } = await mountMenu(
+                "open-on-hover open-on-focus",
+            );
+            await press("ArrowDown");
+            expect(announced()).toBe("One");
+            expect(dropdown.emitted("close")).toBeUndefined();
+
+            await press("Escape");
+            expect(dropdown.emitted("open")).toHaveLength(1);
+            expect(dropdown.emitted("close")).toHaveLength(1);
+        });
+
+        test("keeps the focus in the menu with keepOpen", async () => {
+            const { press, announced } = await mountMenu("keep-open");
+            await press("ArrowDown");
+            await press("Enter");
+            expect(announced()).toBe("One");
+        });
+
+        test("arrow keys still work after clicking an item with keepOpen", async () => {
+            const { press, announced, dropdown } = await mountMenu("keep-open");
+            const item = dropdown.find<HTMLElement>("[role='menuitem']");
+            item.element.focus(); // the browser focuses a clicked item
+            await item.trigger("pointerenter");
+            await item.trigger("click");
+
+            await press("ArrowDown");
+            expect(announced()).toBe("Three");
+        });
+
+        test.each([
+            ["a text field", "", "<input />"],
+            ["a selectable dropdown", "selectable", "<button>Open</button>"],
+        ])("keeps the focus on %s", async (_, attrs, trigger) => {
+            const { target, press } = await mountMenu(attrs, trigger);
+            await press("ArrowDown");
+            expect(document.activeElement).toBe(target.element);
         });
     });
 
